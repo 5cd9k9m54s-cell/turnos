@@ -77,7 +77,6 @@
     input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;width:100%}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-    /* Selector visual de turnos */
     .picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
     .pick-btn{
       padding:8px 6px;border-radius:10px;border:2px solid var(--line);
@@ -93,7 +92,6 @@
       background:#dbeafe;color:#1e40af;
     }
 
-    /* Barra inferior grande con iconos */
     .nav{
       position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);
       backdrop-filter:blur(12px);border-top:1px solid var(--line);
@@ -210,6 +208,18 @@
 
     <!-- TAB: AJUSTES -->
     <section id="tab-cfg" style="display:none">
+      <div class="card">
+        <h2>Copia de seguridad (JSON)</h2>
+        <div class="muted" style="margin-bottom:10px">
+          Exporta o importa tus turnos, horarios, colores, días, ajustes y avisos.
+        </div>
+        <div class="row">
+          <button class="primary" type="button" onclick="exportJson()">Exportar JSON</button>
+          <button type="button" onclick="document.getElementById('importJsonInput').click()">Importar JSON</button>
+          <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none" onchange="importJson(event)" />
+        </div>
+      </div>
+
       <div class="card">
         <h2>Iconos PNG para iPhone / GitHub Pages</h2>
         <div class="muted">
@@ -372,12 +382,7 @@
           if(!shifts.some(s=>s.code==='L')){
             shifts.unshift({code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN});
           }
-          shifts = shifts.map(s=>{
-            if(s.code==='L') return {...s,color:FREE_GREEN};
-            if(s.code==='E' && s.color==='#22c55e') return {...s,color:'#0d9488'};
-            if(s.code==='EE' && s.color==='#15803d') return {...s,color:'#0f766e'};
-            return s;
-          });
+          shifts = shifts.map(s=>s.code==='L' ? {...s,color:FREE_GREEN} : s);
           return {
             baseHours: parsed.baseHours ?? 162,
             shifts,
@@ -398,6 +403,12 @@
     function pad(n){return String(n).padStart(2,'0')}
     function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
     function shiftMap(){return Object.fromEntries(state.shifts.map(s=>[s.code,s]))}
+
+    function formatSchedule(s){
+      if(s.code === 'L') return 'Libre';
+      if(s.start && s.end) return `${s.start}–${s.end}`;
+      return `${s.hours}h`;
+    }
 
     function getDayShifts(entry, smap){
       const list = [];
@@ -561,7 +572,7 @@
       const orderedUsed = state.shifts.filter(s=>usedCodes.has(s.code));
       const leg = document.getElementById('monthLegend');
       leg.innerHTML = orderedUsed.length
-        ? orderedUsed.map(s=>`<div class="leg-item"><span class="swatch" style="background:${s.color}"></span><strong>${s.code}</strong><span class="muted">${s.code==='L'?'Libre':s.hours+'h'}</span></div>`).join('')
+        ? orderedUsed.map(s=>`<div class="leg-item"><span class="swatch" style="background:${s.color}"></span><strong>${s.code}</strong><span class="muted">${formatSchedule(s)}</span></div>`).join('')
         : '<span class="muted">Sin turnos asignados este mes.</span>';
 
       document.getElementById('monthNotesList').innerHTML = notes.length
@@ -658,7 +669,7 @@
         if(v.adj) adjSum += Number(v.adj);
         if(v.note) notesCount++;
       });
-      const rows = state.shifts.filter(s=>counts[s.code]).map(s=>`<li><strong>${s.code}</strong>: ${counts[s.code]} (${s.code==='L'?'Libre':roundH(counts[s.code]*s.hours)+'h'})</li>`);
+      const rows = state.shifts.filter(s=>counts[s.code]).map(s=>`<li><strong>${s.code}</strong> (${formatSchedule(s)}): ${counts[s.code]}</li>`);
       document.getElementById('summaryBody').innerHTML = `
         <ul>${rows.join('') || '<li>Sin turnos este mes</li>'}</ul>
         <p>Ajustes acumulados: <strong>${adjSum>0?'+'+adjSum:adjSum}h</strong> · Avisos: <strong>${notesCount}</strong></p>
@@ -672,7 +683,7 @@
           <div class="row">
             <span class="swatch" style="background:${s.color}"></span>
             <strong>${s.code}</strong>
-            <span class="muted">${s.code==='L'?'Libre':s.hours+'h'} · noct ${s.night}h</span>
+            <span class="muted">${formatSchedule(s)} · ${s.hours}h · noct ${s.night}h</span>
           </div>
           <div class="row">
             <button class="sm" onclick="openShiftModal(${i})">Editar</button>
@@ -744,6 +755,56 @@
       saveState(); renderCalendar(); toast('Ajuste guardado');
     }
 
+    function exportJson(){
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        baseHours: state.baseHours,
+        shifts: state.shifts,
+        days: state.days
+      }, null, 2);
+      const blob = new Blob([payload], {type:'application/json'});
+      const file = new File([blob], 'cuadrante-backup.json', {type:'application/json'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({files:[file], title:'Copia cuadrante JSON'}).catch(()=>{});
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'cuadrante-backup.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      toast('JSON exportado');
+    }
+
+    function importJson(ev){
+      const file = ev.target.files && ev.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const parsed = JSON.parse(String(reader.result || ''));
+          if(!parsed || typeof parsed !== 'object') throw new Error('JSON inválido');
+          state = {
+            baseHours: parsed.baseHours ?? state.baseHours ?? 162,
+            shifts: Array.isArray(parsed.shifts) && parsed.shifts.length ? parsed.shifts : state.shifts,
+            days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {}
+          };
+          if(!state.shifts.some(s=>s.code==='L')){
+            state.shifts.unshift({code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN});
+          }
+          saveState();
+          document.getElementById('baseHours').value = state.baseHours;
+          renderCalendar();
+          renderShifts();
+          toast('JSON importado');
+        }catch(e){
+          toast('Error al importar JSON');
+        }
+        ev.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
     function drawIconCanvas(size){
       const cv = document.createElement('canvas');
       cv.width = size; cv.height = size;
@@ -797,20 +858,31 @@
     }
 
     function exportImage(){
+      const smap = shiftMap();
+      const first = new Date(curYear,curMonth,1);
+      const lastDay = new Date(curYear,curMonth+1,0).getDate();
+      const startDow = (first.getDay()+6)%7;
+      const totalRows = Math.ceil((startDow + lastDay) / 7);
+      const cellW = (1080-96)/7, cellH = 148;
+      const gridBottom = 170 + totalRows * cellH;
+
+      const usedCodes = new Set();
+      for(let d=1;d<=lastDay;d++){
+        const entry = state.days[dateKey(curYear,curMonth,d)] || {};
+        getDayShifts(entry, smap).forEach(s=>usedCodes.add(s.code));
+      }
+      const legendShifts = state.shifts.filter(s=>usedCodes.has(s.code));
+      const legRows = Math.max(1, Math.ceil(legendShifts.length / 2));
+      const canvasH = Math.max(1200, gridBottom + 90 + legRows * 54);
+
       const cv = document.createElement('canvas');
-      cv.width = 1080; cv.height = 1350;
+      cv.width = 1080; cv.height = canvasH;
       const ctx = cv.getContext('2d');
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,cv.width,cv.height);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 42px system-ui';
       ctx.fillText(document.getElementById('monthTitle').textContent, 48, 80);
       ctx.fillStyle = '#475569'; ctx.font = '26px system-ui';
       ctx.fillText(document.getElementById('monthSub').textContent, 48, 124);
-
-      const smap = shiftMap();
-      const first = new Date(curYear,curMonth,1);
-      const lastDay = new Date(curYear,curMonth+1,0).getDate();
-      const startDow = (first.getDay()+6)%7;
-      const cellW = (1080-96)/7, cellH = 148;
 
       for(let d=1;d<=lastDay;d++){
         const idx = startDow + d - 1;
@@ -843,6 +915,26 @@
           ctx.fillText(entry.note.slice(0,16), x+14, y+118);
         }
       }
+
+      // Leyenda inferior con tramos horarios
+      const legY = gridBottom + 44;
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px system-ui';
+      ctx.fillText('Leyenda de turnos', 48, legY);
+
+      const colW = (1080 - 96) / 2;
+      legendShifts.forEach((s, i)=>{
+        const c = i % 2;
+        const r = Math.floor(i / 2);
+        const lx = 48 + c * colW;
+        const ly = legY + 24 + r * 50;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(lx, ly, 26, 26);
+        ctx.strokeStyle = 'rgba(15,23,42,.2)'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx, ly, 26, 26);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 23px system-ui';
+        ctx.fillText(`${s.code}  ${formatSchedule(s)}`, lx + 38, ly + 21);
+      });
+
       cv.toBlob(blob=>{
         if(!blob) return;
         const file = new File([blob],'cuadrante.png',{type:'image/png'});
