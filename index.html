@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cuadrante" />
+  <meta name="theme-color" content="#2563eb" />
+  <!-- Real PNG icons for iOS Safari & PWA (upload both files next to index.html on GitHub Pages) -->
+  <link id="favicon-png" rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
+  <link id="apple-touch-icon-png" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link id="pwa-manifest" rel="manifest" href="" />
   <title>Cuadrante de Turnos</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -156,7 +164,6 @@
 
         <!-- 7-Column Calendar Card -->
         <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-          <!-- Weekday Header Row -->
           <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center">
             <div class="py-2.5 text-[11px] sm:text-xs font-bold text-slate-600">Lun</div>
             <div class="py-2.5 text-[11px] sm:text-xs font-bold text-slate-600">Mar</div>
@@ -166,7 +173,6 @@
             <div class="py-2.5 text-[11px] sm:text-xs font-bold text-rose-600">Sáb</div>
             <div class="py-2.5 text-[11px] sm:text-xs font-bold text-rose-600">Dom</div>
           </div>
-          <!-- 7-Column Day Grid -->
           <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-slate-200"></div>
         </div>
 
@@ -262,6 +268,32 @@
       <!-- TAB 4: AJUSTES                        -->
       <!-- ===================================== -->
       <section id="tab-ajustes" class="tab-panel space-y-3.5">
+        <!-- Real PNG Icon Generator for iPhone Home Screen & GitHub Pages -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-start gap-4">
+            <img id="settings-app-icon-preview" alt="Vista previa PNG Cuadrante" class="w-16 h-16 rounded-2xl shadow-md border border-slate-200 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <h2 class="text-sm font-extrabold text-slate-900">Iconos PNG reales para iPhone (GitHub Pages)</h2>
+              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                iOS Safari ignora iconos SVG en <code>apple-touch-icon</code> y muestra letras sueltas. Descarga estos PNG y súbelos a la misma carpeta que <code>index.html</code>:
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="download-apple-icon-btn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
+              Descargar apple-touch-icon.png (180×180)
+            </button>
+            <button type="button" id="download-pwa-icon-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition active:scale-95">
+              Descargar icon-512.png (512×512)
+            </button>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
+            <strong>Importante al actualizar en iPhone:</strong> elimina el acceso directo antiguo de la pantalla de inicio, cierra Safari por completo (y limpia la caché de la web si sigue saliendo la letra), abre la URL de GitHub Pages y pulsa <em>Compartir → Añadir a pantalla de inicio</em>.
+          </div>
+        </div>
+
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
           <h2 class="text-base font-extrabold text-slate-900">Jornada Base Mensual</h2>
           <div class="flex flex-col sm:flex-row sm:items-end gap-3">
@@ -523,7 +555,7 @@
       { code: 'N',    name: 'Noche',              start: '23:00', end: '07:00', hours: 8,    noct: 7,   bg: '#fef08a', text: '#854d0e', variableHours: false },
       { code: 'NN',   name: 'Noche Doble',        start: '23:00', end: '07:00', hours: 8,    noct: 7,   bg: '#bfdbfe', text: '#1e40af', variableHours: false },
       { code: 'A',    name: 'Turno A',            start: '10:00', end: '16:00', hours: 6,    noct: 0,   bg: '#fed7aa', text: '#9a3412', variableHours: false },
-      { code: 'B',    name: 'Turno B',            start: '16:00', end: '22:30', hours: 6.5,  noct: 0.5, bg: '#fed7aa', text: '#9a3412', variableHours: false },
+      { code: 'B',    name: 'Turno B',            start: '16:00', end: '22:30', hours: 6.5,  noct: 0.5, bg: '#fbcfe8', text: '#9d174d', variableHours: false },
       { code: 'VC',   name: 'Vacaciones',         start: '',      end: '',      hours: 5.22, noct: 0,   bg: '#bef264', text: '#3f6212', variableHours: false },
       { code: 'TIRO', name: 'Tiro',               start: '',      end: '',      hours: 3,    noct: 0,   bg: '#e2e8f0', text: '#334155', variableHours: false },
       { code: 'CR',   name: 'Curso',              start: '',      end: '',      hours: 10,   noct: 0,   bg: '#a5f3fc', text: '#155e75', variableHours: false },
@@ -554,7 +586,151 @@
     let confirmCallback = null;
 
     // -----------------------------------------
-    // SAFE STORAGE
+    // REAL PNG ICON GENERATOR (IOS / PWA)
+    // -----------------------------------------
+    function renderRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function generatePngIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Background royal blue gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+      bgGrad.addColorStop(0, '#1d4ed8');
+      bgGrad.addColorStop(1, '#2563eb');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle top glass sheen
+      const glassGrad = ctx.createLinearGradient(0, 0, 0, size * 0.48);
+      glassGrad.addColorStop(0, 'rgba(255,255,255,0.24)');
+      glassGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glassGrad;
+      ctx.fillRect(0, 0, size, size * 0.48);
+
+      // White calendar card
+      const pad = size * 0.17;
+      const cardTop = size * 0.23;
+      const cardW = size - pad * 2;
+      const cardH = size * 0.58;
+      renderRoundedRect(ctx, pad, cardTop, cardW, cardH, size * 0.085);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Header band inside calendar
+      const headH = cardH * 0.28;
+      renderRoundedRect(ctx, pad, cardTop, cardW, headH, size * 0.085);
+      ctx.fillStyle = '#eff6ff';
+      ctx.fill();
+      ctx.fillRect(pad, cardTop + headH * 0.55, cardW, headH * 0.45);
+
+      // Calendar binder rings
+      const ringW = size * 0.055;
+      const ringH = size * 0.125;
+      const ringY = cardTop - ringH * 0.52;
+      renderRoundedRect(ctx, pad + cardW * 0.18, ringY, ringW, ringH, ringW / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      renderRoundedRect(ctx, pad + cardW * 0.82 - ringW, ringY, ringW, ringH, ringW / 2);
+      ctx.fill();
+
+      // Shift color cells inside calendar
+      const gridTop = cardTop + headH + size * 0.035;
+      const cellW = (cardW - size * 0.13) / 3;
+      const cellH = (cardH - headH - size * 0.095) / 2;
+      const gap = size * 0.022;
+      const colors = ['#dbeafe', '#fef08a', '#fbcfe8', '#bef264', '#e9d5ff', '#a5f3fc'];
+
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 3; c++) {
+          const x = pad + size * 0.043 + c * (cellW + gap);
+          const y = gridTop + r * (cellH + gap);
+          renderRoundedRect(ctx, x, y, cellW, cellH, size * 0.025);
+          ctx.fillStyle = colors[r * 3 + c];
+          ctx.fill();
+        }
+      }
+
+      // Amber nocturnity/clock badge in bottom right
+      const badgeR = size * 0.085;
+      const badgeX = size - pad - badgeR * 0.55;
+      const badgeY = cardTop + cardH - badgeR * 0.45;
+      ctx.beginPath();
+      ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, size * 0.014);
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(badgeX, badgeY - badgeR * 0.45);
+      ctx.lineTo(badgeX, badgeY);
+      ctx.lineTo(badgeX + badgeR * 0.35, badgeY + badgeR * 0.22);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(2, size * 0.016);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function downloadPngIcon(size, filename) {
+      const dataUrl = generatePngIconDataUrl(size);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      a.click();
+      showToast(`Descargado ${filename}`);
+    }
+
+    function applyAppIcons() {
+      const icon180 = generatePngIconDataUrl(180);
+      const icon512 = generatePngIconDataUrl(512);
+
+      const preview = document.getElementById('settings-app-icon-preview');
+      if (preview) preview.src = icon180;
+
+      const manifestLink = document.getElementById('pwa-manifest');
+      if (manifestLink) {
+        const manifest = {
+          name: 'Cuadrante de Turnos',
+          short_name: 'Cuadrante',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f4f6f9',
+          theme_color: '#2563eb',
+          icons: [
+            { src: './apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        manifestLink.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      }
+
+      // Keep fallback data URLs only if running from file:// without local PNGs
+      if (window.location.protocol === 'file:') {
+        const fav = document.getElementById('favicon-png');
+        const touch = document.getElementById('apple-touch-icon-png');
+        if (fav) fav.href = icon180;
+        if (touch) touch.href = icon180;
+      }
+      void icon512;
+    }
+
+    // -----------------------------------------
+    // STORAGE & HELPERS
     // -----------------------------------------
     function loadState() {
       try {
@@ -562,435 +738,403 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.shifts) && parsed.shifts.length > 0) {
-          state.shifts = parsed.shifts.map(s => ({
-            code: String(s.code || '').toUpperCase(),
-            name: String(s.name || s.code || ''),
-            start: s.start || '',
-            end: s.end || '',
-            hours: Number(s.hours) || 0,
-            noct: Number(s.noct) || 0,
-            bg: s.bg || s.color || '#fef08a',
-            text: s.text || '#0f172a',
-            variableHours: Boolean(s.variableHours)
-          }));
-          state.assignments = (parsed.assignments && typeof parsed.assignments === 'object') ? parsed.assignments : {};
-          state.manualFestives = Array.isArray(parsed.manualFestives) ? parsed.manualFestives : [];
-          state.settings = (parsed.settings && Number(parsed.settings.baseHours) > 0) ? parsed.settings : { baseHours: 162 };
+          state.shifts = parsed.shifts;
+          // Auto-insert D and DD at the top if user has older saved state
+          if (!state.shifts.some(s => s.code === 'DD')) {
+            state.shifts.unshift(cloneDefaults()[1]);
+          }
+          if (!state.shifts.some(s => s.code === 'D')) {
+            state.shifts.unshift(cloneDefaults()[0]);
+          }
+        }
+        if (parsed && parsed.assignments && typeof parsed.assignments === 'object') {
+          state.assignments = parsed.assignments;
+        }
+        if (parsed && Array.isArray(parsed.manualFestives)) {
+          state.manualFestives = parsed.manualFestives;
+        }
+        if (parsed && parsed.settings && typeof parsed.settings.baseHours === 'number') {
+          state.settings.baseHours = parsed.settings.baseHours;
         }
       } catch (err) {
-        console.warn('localStorage corrupto o inaccesible, usando valores por defecto:', err);
-        state = {
-          shifts: cloneDefaults(),
-          assignments: {},
-          manualFestives: [],
-          settings: { baseHours: 162 }
-        };
+        console.warn('No se pudo cargar localStorage:', err);
       }
+      const baseInput = document.getElementById('setting-base-hours');
+      if (baseInput) baseInput.value = state.settings.baseHours;
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
-        showToast('No se pudo guardar en localStorage', 'error');
+        console.warn('No se pudo guardar localStorage:', err);
       }
     }
 
-    // -----------------------------------------
-    // HELPERS
-    // -----------------------------------------
-    function pad(n) { return String(n).padStart(2, '0'); }
-    function toDateKey(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
-    function fmtHours(num) {
-      const val = Math.round((Number(num) || 0) * 100) / 100;
-      return `${val.toString().replace('.', ',')}h`;
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function makeDateKey(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
+    function formatHours(n) {
+      const rounded = Math.round(n * 100) / 100;
+      return Number.isInteger(rounded) ? `${rounded}h` : `${rounded.toFixed(2).replace(/\.?0+$/, '')}h`;
     }
+    function getShiftByCode(code) { return state.shifts.find(s => s.code === code) || null; }
+
     function isWeekend(y, m, d) {
       const dow = new Date(y, m, d).getDay();
       return dow === 0 || dow === 6;
     }
-    function isFestiveKey(dateKey) {
-      const parts = dateKey.split('-').map(Number);
-      return isWeekend(parts[0], parts[1] - 1, parts[2]) || state.manualFestives.includes(dateKey);
+
+    function isFestiveDate(y, m, d) {
+      return isWeekend(y, m, d) || state.manualFestives.includes(makeDateKey(y, m, d));
     }
-    function getShiftByCode(code) {
-      return state.shifts.find(s => s.code === code) || null;
-    }
-    function getEntryHours(entry, shift) {
-      if (!shift) return 0;
-      if (entry && entry.customHours !== null && entry.customHours !== undefined && entry.customHours !== '') {
-        return Number(entry.customHours) || 0;
+
+    function getAssignmentMetrics(dateKey, y, m, d) {
+      const assign = state.assignments[dateKey];
+      if (!assign) return null;
+      const shift = getShiftByCode(assign.code);
+      if (!shift) return null;
+
+      let hours = shift.hours;
+      if (shift.variableHours && assign.customHours !== null && assign.customHours !== undefined && !Number.isNaN(Number(assign.customHours))) {
+        hours = Number(assign.customHours);
       }
-      return Number(shift.hours) || 0;
+      let noct = shift.noct;
+      if (assign.code === 'B') noct = 0.5;
+      if (assign.code === 'T' || assign.code === 'TT') noct = 1;
+
+      const festive = isFestiveDate(y, m, d);
+      return {
+        code: shift.code,
+        shift,
+        hours,
+        noct,
+        festiveHours: festive ? hours : 0,
+        isFestive: festive
+      };
     }
 
     function computeMonthStats(y, m) {
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       let totalHours = 0;
-      let noctHours = 0;
-      let festHours = 0;
-      let festDays = 0;
+      let totalNoct = 0;
+      let totalFest = 0;
       let daysWorked = 0;
-      const usedSet = new Set();
-      const breakdown = {};
+      let festDaysWorked = 0;
+      const usedCodesSet = new Set();
+      const byShift = {};
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const key = toDateKey(y, m, d);
-        const entry = state.assignments[key];
-        if (!entry || !entry.code) continue;
-        const shift = getShiftByCode(entry.code);
-        if (!shift) continue;
+        const key = makeDateKey(y, m, d);
+        const info = getAssignmentMetrics(key, y, m, d);
+        if (!info) continue;
+        daysWorked++;
+        if (info.isFestive) festDaysWorked++;
+        totalHours += info.hours;
+        totalNoct += info.noct;
+        totalFest += info.festiveHours;
+        usedCodesSet.add(info.code);
 
-        const h = getEntryHours(entry, shift);
-        const n = Number(shift.noct) || 0;
-        const isFest = isFestiveKey(key);
-        const f = isFest ? h : 0;
-
-        totalHours += h;
-        noctHours += n;
-        festHours += f;
-        if (isFest) festDays += 1;
-        daysWorked += 1;
-        usedSet.add(shift.code);
-
-        if (!breakdown[shift.code]) {
-          breakdown[shift.code] = { count: 0, hours: 0, noct: 0, fest: 0, shift: shift };
+        if (!byShift[info.code]) {
+          byShift[info.code] = { shift: info.shift, count: 0, hours: 0, noct: 0 };
         }
-        breakdown[shift.code].count += 1;
-        breakdown[shift.code].hours += h;
-        breakdown[shift.code].noct += n;
-        breakdown[shift.code].fest += f;
+        byShift[info.code].count++;
+        byShift[info.code].hours += info.hours;
+        byShift[info.code].noct += info.noct;
       }
 
       const baseHours = Number(state.settings.baseHours) || 162;
       const extraHours = Math.max(0, totalHours - baseHours);
-      const orderedUsedShifts = state.shifts.filter(s => usedSet.has(s.code));
+      const activeShiftsOrdered = state.shifts.filter(s => usedCodesSet.has(s.code));
 
       return {
-        totalHours: Math.round(totalHours * 100) / 100,
-        noctHours: Math.round(noctHours * 100) / 100,
-        festHours: Math.round(festHours * 100) / 100,
-        festDays: festDays,
-        daysWorked: daysWorked,
-        baseHours: baseHours,
-        extraHours: Math.round(extraHours * 100) / 100,
-        orderedUsedShifts: orderedUsedShifts,
-        breakdown: breakdown
+        daysInMonth,
+        totalHours,
+        totalNoct,
+        totalFest,
+        extraHours,
+        baseHours,
+        daysWorked,
+        festDaysWorked,
+        activeShiftsOrdered,
+        byShift
       };
     }
 
     // -----------------------------------------
-    // UI: TOAST & CONFIRM
+    // NAVIGATION
     // -----------------------------------------
-    function showToast(msg, type) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = (type === 'error' ? 'bg-rose-600' : 'bg-slate-900') +
-        ' text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-center transition-all duration-300';
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 2200);
-    }
-
-    function openConfirm(title, message, onConfirm) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = onConfirm;
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirm() {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      confirmCallback = null;
-    }
-
-    // -----------------------------------------
-    // TABS
-    // -----------------------------------------
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      const active = document.getElementById('tab-' + tabId);
-      if (active) active.classList.add('active');
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => {
+        el.classList.toggle('active', el.id === `tab-${tabName}`);
+      });
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.dataset.tab === tabId) {
-          btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition bg-white text-blue-600 shadow-sm';
-        } else {
-          btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-        }
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition bg-white text-blue-600 shadow-sm'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900';
       });
 
       document.querySelectorAll('.nav-btn-mob').forEach(btn => {
-        if (btn.dataset.tab === tabId) {
-          btn.className = 'nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-blue-600';
-        } else {
-          btn.className = 'nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500';
-        }
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-blue-600'
+          : 'nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500';
       });
 
-      if (tabId === 'calendario') renderCalendar();
-      if (tabId === 'resumen') renderResumen();
-      if (tabId === 'turnos') renderTurnosCatalog();
-      if (tabId === 'ajustes') {
-        document.getElementById('setting-base-hours').value = state.settings.baseHours;
-      }
+      if (tabName === 'resumen') renderResumen();
+      if (tabName === 'turnos') renderTurnosCatalog();
+      if (tabName === 'calendario') renderCalendar();
     }
 
     // -----------------------------------------
-    // RENDER: CALENDARIO (ALWAYS VISIBLE)
+    // RENDER CALENDAR
     // -----------------------------------------
     function renderCalendar() {
       const stats = computeMonthStats(viewYear, viewMonth);
+      const monthTitle = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
 
-      document.getElementById('current-month-label').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
-      document.getElementById('month-quick-stat').textContent = `${fmtHours(stats.totalHours)} trabajadas · ${fmtHours(stats.extraHours)} extra`;
+      document.getElementById('current-month-label').textContent = monthTitle;
+      document.getElementById('month-quick-stat').textContent =
+        `${formatHours(stats.totalHours)} trabajadas · ${formatHours(stats.extraHours)} extra`;
 
-      document.getElementById('mini-kpi-total').textContent = fmtHours(stats.totalHours);
-      const extraEl = document.getElementById('mini-kpi-extra');
-      extraEl.textContent = fmtHours(stats.extraHours);
-      extraEl.className = 'text-lg sm:text-xl font-extrabold mt-0.5 ' + (stats.extraHours > 0 ? 'text-rose-600' : 'text-slate-900');
-      document.getElementById('mini-kpi-noct').textContent = fmtHours(stats.noctHours);
+      document.getElementById('mini-kpi-total').textContent = formatHours(stats.totalHours);
+      document.getElementById('mini-kpi-extra').textContent = formatHours(stats.extraHours);
+      document.getElementById('mini-kpi-noct').textContent = formatHours(stats.totalNoct);
 
       const grid = document.getElementById('calendar-grid');
       grid.innerHTML = '';
 
-      const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay(); // 0=Dom, 1=Lun ... 5=Vie, 6=Sab
-      const leadingEmpty = (firstDayOfWeek + 6) % 7; // Mon=0 ... Fri=4 ... Sun=6
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const firstDayDow = new Date(viewYear, viewMonth, 1).getDay();
+      const leadingBlanks = (firstDayDow + 6) % 7; // Monday = 0
 
-      // Leading empty cells
-      for (let i = 0; i < leadingEmpty; i++) {
-        const empty = document.createElement('div');
-        empty.className = 'bg-slate-50/80 min-h-[62px] sm:min-h-[82px]';
-        grid.appendChild(empty);
+      for (let i = 0; i < leadingBlanks; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'min-h-[74px] sm:min-h-[92px] bg-slate-50/80';
+        grid.appendChild(blank);
       }
 
-      // Day cells 1..daysInMonth
-      for (let d = 1; d <= daysInMonth; d++) {
-        const key = toDateKey(viewYear, viewMonth, d);
-        const entry = state.assignments[key];
-        const shift = entry ? getShiftByCode(entry.code) : null;
-        const wknd = isWeekend(viewYear, viewMonth, d);
+      for (let d = 1; d <= stats.daysInMonth; d++) {
+        const key = makeDateKey(viewYear, viewMonth, d);
+        const info = getAssignmentMetrics(key, viewYear, viewMonth, d);
+        const weekend = isWeekend(viewYear, viewMonth, d);
         const manualFest = state.manualFestives.includes(key);
-        const festive = wknd || manualFest;
 
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'p-1.5 sm:p-2 min-h-[62px] sm:min-h-[82px] flex flex-col justify-between text-left transition active:scale-[0.97] ' +
-          (festive ? 'bg-amber-50/70 hover:bg-amber-50' : 'bg-white hover:bg-slate-50');
+        cell.className = 'min-h-[74px] sm:min-h-[92px] bg-white hover:bg-blue-50/50 active:bg-blue-100/60 p-1.5 sm:p-2 flex flex-col items-start justify-between text-left transition relative';
+        cell.addEventListener('click', () => openDayModal(viewYear, viewMonth, d));
 
-        const top = document.createElement('div');
-        top.className = 'flex items-center justify-between w-full';
-        const num = document.createElement('span');
-        num.className = 'text-xs sm:text-sm font-bold leading-none ' + (festive ? 'text-rose-600' : 'text-slate-700');
-        num.textContent = d;
-        top.appendChild(num);
+        const topRow = document.createElement('div');
+        topRow.className = 'w-full flex items-center justify-between gap-1';
+
+        const dayNum = document.createElement('span');
+        dayNum.textContent = String(d);
+        dayNum.className = weekend
+          ? 'text-xs sm:text-sm font-bold text-rose-600'
+          : 'text-xs sm:text-sm font-bold text-slate-800';
+        topRow.appendChild(dayNum);
 
         if (manualFest) {
           const dot = document.createElement('span');
-          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
           dot.title = 'Festivo manual';
-          top.appendChild(dot);
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+          topRow.appendChild(dot);
         }
-        cell.appendChild(top);
+        cell.appendChild(topRow);
 
-        if (shift) {
-          const hours = getEntryHours(entry, shift);
+        if (info) {
           const badge = document.createElement('div');
-          badge.className = 'mt-1 w-full rounded-lg px-1 py-1 text-center border border-black/5';
-          badge.style.backgroundColor = shift.bg;
-          badge.style.color = shift.text;
-          badge.innerHTML = `<div class="text-[11px] sm:text-xs font-extrabold leading-none">${shift.code}</div><div class="text-[9px] font-semibold opacity-80 mt-0.5 leading-none">${fmtHours(hours)}</div>`;
+          badge.className = 'w-full rounded-lg px-1.5 py-1 text-center font-extrabold text-xs sm:text-sm border border-black/5 truncate';
+          badge.style.backgroundColor = info.shift.bg;
+          badge.style.color = info.shift.text;
+          badge.textContent = info.code;
           cell.appendChild(badge);
+
+          const hLabel = document.createElement('span');
+          hLabel.className = 'text-[10px] font-semibold text-slate-500 leading-none';
+          hLabel.textContent = formatHours(info.hours) + (info.noct > 0 ? ` · ${formatHours(info.noct)}n` : '');
+          cell.appendChild(hLabel);
         } else {
-          const sp = document.createElement('div');
-          sp.className = 'h-6';
-          cell.appendChild(sp);
+          const empty = document.createElement('span');
+          empty.className = 'text-[10px] text-slate-300 font-medium self-center my-auto';
+          empty.textContent = '—';
+          cell.appendChild(empty);
         }
 
-        cell.addEventListener('click', () => openDayModal(key));
         grid.appendChild(cell);
       }
 
-      // Dynamic active legend
       const legendEl = document.getElementById('month-active-legend');
       legendEl.innerHTML = '';
-      if (stats.orderedUsedShifts.length === 0) {
-        legendEl.innerHTML = '<span class="text-xs text-slate-400">Pulsa cualquier día del calendario para asignar un turno.</span>';
+      if (stats.activeShiftsOrdered.length === 0) {
+        legendEl.innerHTML = '<span class="text-xs text-slate-400">Aún no hay turnos asignados este mes.</span>';
       } else {
-        stats.orderedUsedShifts.forEach(s => {
-          const item = document.createElement('div');
-          item.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 text-xs';
-          item.innerHTML = `<span class="px-1.5 py-0.5 rounded-md font-extrabold border border-black/5" style="background:${s.bg};color:${s.text}">${s.code}</span><span class="font-medium text-slate-700">${s.name}</span>`;
-          legendEl.appendChild(item);
+        stats.activeShiftsOrdered.forEach(shift => {
+          const chip = document.createElement('div');
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 text-xs';
+          chip.innerHTML = `
+            <span class="px-1.5 py-0.5 rounded font-extrabold text-[11px]" style="background:${shift.bg};color:${shift.text};">${shift.code}</span>
+            <span class="font-semibold text-slate-700">${escapeHtml(shift.name)}</span>
+          `;
+          legendEl.appendChild(chip);
         });
       }
     }
 
     // -----------------------------------------
-    // RENDER: RESUMEN
+    // RENDER RESUMEN
     // -----------------------------------------
     function renderResumen() {
       const stats = computeMonthStats(viewYear, viewMonth);
       document.getElementById('resumen-month-subtitle').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
-      document.getElementById('kpi-total').textContent = fmtHours(stats.totalHours);
+      document.getElementById('kpi-total').textContent = formatHours(stats.totalHours);
       document.getElementById('kpi-days-worked').textContent = `${stats.daysWorked} días asignados`;
-      document.getElementById('kpi-base').textContent = fmtHours(stats.baseHours);
+      document.getElementById('kpi-base').textContent = formatHours(stats.baseHours);
 
-      const diff = stats.baseHours - stats.totalHours;
-      document.getElementById('kpi-base-diff').textContent = diff > 0
-        ? `Faltan ${fmtHours(diff)} para base`
-        : 'Base mensual completada';
+      const diff = stats.totalHours - stats.baseHours;
+      document.getElementById('kpi-base-diff').textContent =
+        diff >= 0 ? `+${formatHours(diff)} sobre base` : `Faltan ${formatHours(Math.abs(diff))}`;
 
-      document.getElementById('kpi-extra').textContent = fmtHours(stats.extraHours);
-      document.getElementById('kpi-noct').textContent = fmtHours(stats.noctHours);
-      document.getElementById('kpi-fest').textContent = fmtHours(stats.festHours);
-      document.getElementById('kpi-fest-days').textContent = `${stats.festDays} días festivos trabajados (Sáb/Dom + manuales)`;
+      document.getElementById('kpi-extra').textContent = formatHours(stats.extraHours);
+      document.getElementById('kpi-noct').textContent = formatHours(stats.totalNoct);
+      document.getElementById('kpi-fest').textContent = formatHours(stats.totalFest);
+      document.getElementById('kpi-fest-days').textContent =
+        `${stats.festDaysWorked} días festivos trabajados (Sáb/Dom + manuales)`;
 
       const pct = stats.baseHours > 0 ? Math.min(100, Math.round((stats.totalHours / stats.baseHours) * 100)) : 0;
       document.getElementById('base-progress-pct').textContent = `${pct}%`;
       document.getElementById('base-progress-bar').style.width = `${pct}%`;
-      document.getElementById('base-progress-caption').textContent = `${fmtHours(stats.totalHours)} de ${fmtHours(stats.baseHours)} completadas.`;
+      document.getElementById('base-progress-caption').textContent =
+        `${formatHours(stats.totalHours)} de ${formatHours(stats.baseHours)} completadas.`;
 
       const list = document.getElementById('shift-breakdown-list');
       list.innerHTML = '';
-      if (stats.orderedUsedShifts.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-400">No hay turnos asignados en este mes.</p>';
+      const orderedEntries = state.shifts
+        .map(s => stats.byShift[s.code])
+        .filter(Boolean);
+
+      if (orderedEntries.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400">Sin turnos asignados en este mes.</p>';
         return;
       }
 
-      stats.orderedUsedShifts.forEach(s => {
-        const b = stats.breakdown[s.code];
+      orderedEntries.forEach(item => {
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50';
+        row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200';
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="px-2 py-1 rounded-lg text-xs font-extrabold border border-black/5 shrink-0" style="background:${s.bg};color:${s.text}">${s.code}</span>
+            <span class="px-2 py-1 rounded-lg text-xs font-extrabold shrink-0" style="background:${item.shift.bg};color:${item.shift.text};">${item.shift.code}</span>
             <div class="min-w-0">
-              <div class="text-sm font-bold text-slate-800 truncate">${s.name}</div>
-              <div class="text-[11px] text-slate-500">${b.count} ${b.count === 1 ? 'día' : 'días'}</div>
+              <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.shift.name)}</p>
+              <p class="text-[11px] text-slate-500">${item.count} ${item.count === 1 ? 'día' : 'días'}${item.noct > 0 ? ` · ${formatHours(item.noct)} noct.` : ''}</p>
             </div>
           </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-extrabold text-slate-900">${fmtHours(b.hours)}</div>
-            <div class="text-[10px] text-slate-500">${b.noct > 0 ? fmtHours(b.noct) + ' noct' : '0h noct'}</div>
-          </div>
+          <span class="text-sm font-extrabold text-slate-900 shrink-0">${formatHours(item.hours)}</span>
         `;
         list.appendChild(row);
       });
     }
 
     // -----------------------------------------
-    // RENDER: TURNOS & PRIORITY ORDERING
+    // RENDER TURNOS CATALOG & PRIORITY ORDER
     // -----------------------------------------
-    function moveShift(index, direction) {
-      const target = index + direction;
-      if (target < 0 || target >= state.shifts.length) return;
-      const tmp = state.shifts[index];
-      state.shifts[index] = state.shifts[target];
-      state.shifts[target] = tmp;
+    function moveShiftPriority(index, delta) {
+      const targetIdx = index + delta;
+      if (targetIdx < 0 || targetIdx >= state.shifts.length) return;
+      const temp = state.shifts[index];
+      state.shifts[index] = state.shifts[targetIdx];
+      state.shifts[targetIdx] = temp;
       saveState();
       renderTurnosCatalog();
       renderCalendar();
     }
 
     function renderTurnosCatalog() {
-      const list = document.getElementById('shifts-catalog-list');
-      list.innerHTML = '';
+      const container = document.getElementById('shifts-catalog-list');
+      container.innerHTML = '';
 
-      state.shifts.forEach((s, idx) => {
-        const isFirst = idx === 0;
-        const isLast = idx === state.shifts.length - 1;
-        const sched = (s.start && s.end) ? `${s.start}–${s.end}` : 'Sin horario fijo';
-
+      state.shifts.forEach((shift, idx) => {
         const card = document.createElement('div');
-        card.className = 'bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2.5';
+        card.className = 'bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3';
+
+        const scheduleText = (shift.start && shift.end) ? `${shift.start}–${shift.end}` : 'Sin horario fijo';
+        const noctText = shift.noct > 0 ? ` · ${formatHours(shift.noct)} noct.` : '';
+        const varText = shift.variableHours ? ' · Variable' : '';
+
         card.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-xs font-bold text-slate-400 w-5 text-center shrink-0">${idx + 1}</span>
-            <span class="w-12 py-1.5 rounded-xl text-center font-extrabold text-xs border border-black/5 shrink-0" style="background:${s.bg};color:${s.text}">${s.code}</span>
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex flex-col gap-0.5 shrink-0">
+              <button type="button" aria-label="Subir prioridad" ${idx === 0 ? 'disabled' : ''} class="move-up w-7 h-6 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 text-[10px] font-bold text-slate-700 flex items-center justify-center">▲</button>
+              <button type="button" aria-label="Bajar prioridad" ${idx === state.shifts.length - 1 ? 'disabled' : ''} class="move-down w-7 h-6 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 text-[10px] font-bold text-slate-700 flex items-center justify-center">▼</button>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border border-black/5 shrink-0" style="background:${shift.bg};color:${shift.text};">${shift.code}</span>
             <div class="min-w-0">
-              <div class="text-sm font-bold text-slate-900 truncate">${s.name}</div>
-              <div class="text-[11px] text-slate-500">${sched} · <strong>${s.variableHours ? 'Editable' : fmtHours(s.hours)}</strong> · Noct: ${fmtHours(s.noct)}</div>
+              <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(shift.name)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${scheduleText} · ${formatHours(shift.hours)}${noctText}${varText}</p>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-up="${idx}" ${isFirst ? 'disabled' : ''} title="Subir" class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center text-slate-700 text-xs font-bold">▲</button>
-            <button type="button" data-down="${idx}" ${isLast ? 'disabled' : ''} title="Bajar" class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center text-slate-700 text-xs font-bold">▼</button>
-            <button type="button" data-edit="${s.code}" class="px-2.5 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Editar</button>
-          </div>
+          <button type="button" class="edit-shift-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shrink-0">
+            Editar
+          </button>
         `;
 
-        card.querySelector('[data-up]').addEventListener('click', () => moveShift(idx, -1));
-        card.querySelector('[data-down]').addEventListener('click', () => moveShift(idx, 1));
-        card.querySelector('[data-edit]').addEventListener('click', () => openShiftModal(s.code));
-        list.appendChild(card);
+        card.querySelector('.move-up').addEventListener('click', () => moveShiftPriority(idx, -1));
+        card.querySelector('.move-down').addEventListener('click', () => moveShiftPriority(idx, 1));
+        card.querySelector('.edit-shift-btn').addEventListener('click', () => openShiftModal(shift.code));
+
+        container.appendChild(card);
       });
     }
 
     // -----------------------------------------
-    // DAY MODAL
+    // DAY ASSIGNMENT MODAL
     // -----------------------------------------
-    function openDayModal(dateKey) {
-      selectedDateKey = dateKey;
-      const parts = dateKey.split('-').map(Number);
-      const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
-      document.getElementById('day-modal-title').textContent =
-        dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    function openDayModal(y, m, d) {
+      selectedDateKey = makeDateKey(y, m, d);
+      const dateObj = new Date(y, m, d);
+      const label = dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('day-modal-title').textContent = label;
 
-      const existing = state.assignments[dateKey] || {};
-      selectedShiftCodeInModal = existing.code || null;
+      const existing = state.assignments[selectedDateKey];
+      selectedShiftCodeInModal = existing ? existing.code : null;
 
-      const festToggle = document.getElementById('day-festive-toggle');
-      const wknd = isWeekend(parts[0], parts[1] - 1, parts[2]);
-      festToggle.checked = state.manualFestives.includes(dateKey);
-      document.getElementById('day-festive-hint').textContent = wknd
-        ? 'Ya es festivo automáticamente (fin de semana)'
-        : 'Marca si este día cuenta como festivo';
+      const grid = document.getElementById('day-modal-shifts');
+      grid.innerHTML = '';
 
-      renderDayModalShiftButtons();
-      syncCustomHoursVisibility(existing.customHours);
+      state.shifts.forEach(shift => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = selectedShiftCodeInModal === shift.code;
+        btn.className = `py-2.5 px-2 rounded-xl font-extrabold text-xs border transition ${
+          isSel ? 'ring-2 ring-blue-600 border-blue-600 scale-[1.02]' : 'border-black/10 hover:brightness-95'
+        }`;
+        btn.style.backgroundColor = shift.bg;
+        btn.style.color = shift.text;
+        btn.textContent = shift.code;
+        btn.addEventListener('click', () => {
+          selectedShiftCodeInModal = shift.code;
+          syncDayCustomHoursUI(existing ? existing.customHours : null);
+          openDayModal(y, m, d);
+        });
+        grid.appendChild(btn);
+      });
+
+      syncDayCustomHoursUI(existing ? existing.customHours : null);
+      document.getElementById('day-festive-toggle').checked = state.manualFestives.includes(selectedDateKey);
 
       const modal = document.getElementById('day-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
-    function renderDayModalShiftButtons() {
-      const container = document.getElementById('day-modal-shifts');
-      container.innerHTML = '';
-      state.shifts.forEach(s => {
-        const active = selectedShiftCodeInModal === s.code;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'p-2 rounded-xl border text-center transition active:scale-95 ' +
-          (active ? 'ring-2 ring-blue-600 border-blue-600 shadow-sm' : 'border-black/5');
-        btn.style.backgroundColor = s.bg;
-        btn.style.color = s.text;
-        btn.innerHTML = `<div class="text-xs font-extrabold">${s.code}</div><div class="text-[9px] font-semibold opacity-80">${s.variableHours ? 'Edit.' : fmtHours(s.hours)}</div>`;
-        btn.addEventListener('click', () => {
-          selectedShiftCodeInModal = s.code;
-          renderDayModalShiftButtons();
-          syncCustomHoursVisibility();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function syncCustomHoursVisibility(val) {
+    function syncDayCustomHoursUI(customHoursVal) {
       const wrap = document.getElementById('day-custom-hours-wrap');
       const input = document.getElementById('day-custom-hours');
-      const shift = getShiftByCode(selectedShiftCodeInModal);
+      const shift = selectedShiftCodeInModal ? getShiftByCode(selectedShiftCodeInModal) : null;
       if (shift && shift.variableHours) {
         wrap.classList.remove('hidden');
-        if (val !== undefined && val !== null) input.value = val;
+        input.value = (customHoursVal !== null && customHoursVal !== undefined) ? customHoursVal : '';
       } else {
         wrap.classList.add('hidden');
         input.value = '';
@@ -1005,26 +1149,16 @@
     }
 
     // -----------------------------------------
-    // SHIFT MODAL
+    // SHIFT CREATE / EDIT MODAL
     // -----------------------------------------
-    function updateShiftPreview() {
-      const code = (document.getElementById('sf-code').value || 'XX').toUpperCase();
-      const bg = document.getElementById('sf-bg').value || '#fef08a';
-      const text = document.getElementById('sf-text').value || '#854d0e';
-      const badge = document.getElementById('sf-preview-badge');
-      badge.textContent = code;
-      badge.style.backgroundColor = bg;
-      badge.style.color = text;
-    }
+    function openShiftModal(code) {
+      editingShiftOriginalCode = code;
+      const delBtn = document.getElementById('delete-shift-btn');
 
-    function openShiftModal(editCode) {
-      editingShiftOriginalCode = editCode || null;
-      const isEdit = Boolean(editingShiftOriginalCode);
-      document.getElementById('shift-modal-title').textContent = isEdit ? `Editar turno ${editCode}` : 'Nuevo turno';
-      document.getElementById('delete-shift-btn').classList.toggle('hidden', !isEdit);
-
-      if (isEdit) {
-        const s = getShiftByCode(editCode);
+      if (code) {
+        const s = getShiftByCode(code);
+        if (!s) return;
+        document.getElementById('shift-modal-title').textContent = `Editar turno ${s.code}`;
         document.getElementById('sf-code').value = s.code;
         document.getElementById('sf-name').value = s.name;
         document.getElementById('sf-bg').value = s.bg;
@@ -1034,7 +1168,9 @@
         document.getElementById('sf-hours').value = s.hours;
         document.getElementById('sf-noct').value = s.noct;
         document.getElementById('sf-variable').checked = Boolean(s.variableHours);
+        delBtn.classList.remove('hidden');
       } else {
+        document.getElementById('shift-modal-title').textContent = 'Nuevo turno';
         document.getElementById('sf-code').value = '';
         document.getElementById('sf-name').value = '';
         document.getElementById('sf-bg').value = '#fef08a';
@@ -1044,6 +1180,7 @@
         document.getElementById('sf-hours').value = '8';
         document.getElementById('sf-noct').value = '0';
         document.getElementById('sf-variable').checked = false;
+        delBtn.classList.add('hidden');
       }
 
       updateShiftPreview();
@@ -1059,64 +1196,72 @@
       editingShiftOriginalCode = null;
     }
 
+    function updateShiftPreview() {
+      const code = (document.getElementById('sf-code').value.trim().toUpperCase()) || 'TURNO';
+      const bg = document.getElementById('sf-bg').value;
+      const text = document.getElementById('sf-text').value;
+      const badge = document.getElementById('sf-preview-badge');
+      badge.textContent = code;
+      badge.style.backgroundColor = bg;
+      badge.style.color = text;
+    }
+
     // -----------------------------------------
-    // EXPORT / SHARE (PDF & CANVAS PNG)
+    // EXPORT MODAL & CANVAS IMAGE SHARING
     // -----------------------------------------
     function openExportModal() {
       const stats = computeMonthStats(viewYear, viewMonth);
       document.getElementById('export-month-title').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
       document.getElementById('export-month-summary').textContent =
-        `${fmtHours(stats.totalHours)} totales · ${fmtHours(stats.noctHours)} noct · ${fmtHours(stats.festHours)} fest`;
+        `${formatHours(stats.totalHours)} totales · ${formatHours(stats.totalNoct)} nocturnas`;
 
       const grid = document.getElementById('export-calendar-grid');
       grid.innerHTML = '';
-      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-      const leadingEmpty = (firstDay + 6) % 7;
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
-      for (let i = 0; i < leadingEmpty; i++) {
-        const empty = document.createElement('div');
-        empty.className = 'min-h-[48px] bg-slate-50 rounded-lg border border-dashed border-slate-200';
-        grid.appendChild(empty);
+      const firstDayDow = new Date(viewYear, viewMonth, 1).getDay();
+      const leadingBlanks = (firstDayDow + 6) % 7;
+
+      for (let i = 0; i < leadingBlanks; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'h-14 rounded-lg bg-slate-50 border border-slate-100';
+        grid.appendChild(blank);
       }
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const key = toDateKey(viewYear, viewMonth, d);
-        const entry = state.assignments[key];
-        const shift = entry ? getShiftByCode(entry.code) : null;
-        const fest = isFestiveKey(key);
+      for (let d = 1; d <= stats.daysInMonth; d++) {
+        const key = makeDateKey(viewYear, viewMonth, d);
+        const info = getAssignmentMetrics(key, viewYear, viewMonth, d);
+        const weekend = isWeekend(viewYear, viewMonth, d);
 
         const cell = document.createElement('div');
-        cell.className = 'min-h-[48px] rounded-lg border p-1 flex flex-col justify-between ' +
-          (fest ? 'bg-amber-50 border-amber-200' : 'bg-white border-slate-200');
-        cell.innerHTML = `<span class="text-[10px] font-bold ${fest ? 'text-rose-600' : 'text-slate-600'} leading-none">${d}</span>`;
+        cell.className = 'h-14 rounded-lg border border-slate-200 p-1 flex flex-col justify-between bg-white';
 
-        if (shift) {
-          const badge = document.createElement('div');
-          badge.className = 'mt-1 rounded py-1 text-center text-[11px] font-extrabold leading-none border border-black/5';
-          badge.style.backgroundColor = shift.bg;
-          badge.style.color = shift.text;
-          badge.textContent = shift.code;
-          cell.appendChild(badge);
+        const num = document.createElement('span');
+        num.textContent = String(d);
+        num.className = `text-[10px] font-bold ${weekend ? 'text-rose-600' : 'text-slate-600'}`;
+        cell.appendChild(num);
+
+        if (info) {
+          const b = document.createElement('div');
+          b.className = 'rounded text-center text-xs font-extrabold py-0.5';
+          b.style.backgroundColor = info.shift.bg;
+          b.style.color = info.shift.text;
+          b.textContent = info.code;
+          cell.appendChild(b);
         }
         grid.appendChild(cell);
       }
 
       const legend = document.getElementById('export-dynamic-legend');
       legend.innerHTML = '';
-      if (stats.orderedUsedShifts.length === 0) {
+      if (stats.activeShiftsOrdered.length === 0) {
         legend.innerHTML = '<p class="text-xs text-slate-400">Sin turnos asignados este mes.</p>';
       } else {
-        stats.orderedUsedShifts.forEach(s => {
-          const sched = (s.start && s.end) ? `${s.start}–${s.end}` : (s.variableHours ? 'Horas variables' : `${fmtHours(s.hours)} fijas`);
+        stats.activeShiftsOrdered.forEach(s => {
           const item = document.createElement('div');
-          item.className = 'flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-2';
+          item.className = 'flex items-center gap-2 text-xs';
           item.innerHTML = `
-            <span class="px-2 py-1 rounded text-xs font-extrabold border border-black/5 shrink-0" style="background:${s.bg};color:${s.text}">${s.code}</span>
-            <div class="min-w-0 leading-tight">
-              <div class="text-xs font-bold text-slate-800 truncate">${s.name}</div>
-              <div class="text-[10px] text-slate-500">${sched}</div>
-            </div>
+            <span class="px-2 py-0.5 rounded font-extrabold text-[11px] shrink-0" style="background:${s.bg};color:${s.text};">${s.code}</span>
+            <span class="text-slate-700 font-medium truncate">${escapeHtml(s.name)}</span>
           `;
           legend.appendChild(item);
         });
@@ -1133,174 +1278,183 @@
       modal.classList.remove('flex');
     }
 
-    // Native HTML5 Canvas renderer for crisp WhatsApp PNG (no external dependencies)
-    function shareCanvasImage() {
+    async function shareCanvasImage() {
       const stats = computeMonthStats(viewYear, viewMonth);
       const canvas = document.createElement('canvas');
-      const W = 1200;
-      const H = 760;
+      const W = 1240;
+      const H = 860;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // White background
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
 
-      // Header
       ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 34px Inter, sans-serif';
-      ctx.fillText(`${MONTH_NAMES[viewMonth]} ${viewYear}`, 40, 62);
+      ctx.font = '800 34px Inter, sans-serif';
+      ctx.fillText(`${MONTH_NAMES[viewMonth]} ${viewYear}`, 44, 68);
 
       ctx.fillStyle = '#64748b';
-      ctx.font = '600 18px Inter, sans-serif';
-      ctx.fillText(
-        `${fmtHours(stats.totalHours)} totales · ${fmtHours(stats.extraHours)} extra · ${fmtHours(stats.noctHours)} noct`,
-        40, 94
-      );
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText(`${formatHours(stats.totalHours)} totales · ${formatHours(stats.totalNoct)} nocturnas`, 44, 102);
 
-      // Grid area
-      const gridX = 40;
-      const gridY = 125;
-      const gridW = 800;
-      const colW = gridW / 7;
-      const rowH = 92;
+      const calX = 44, calY = 132, calW = 810, calH = 670;
+      const colW = calW / 7;
+      const headers = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-      const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-      ctx.font = 'bold 16px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      weekdays.forEach((wd, i) => {
+      ctx.font = '700 18px Inter, sans-serif';
+      headers.forEach((h, i) => {
         ctx.fillStyle = i >= 5 ? '#e11d48' : '#475569';
-        ctx.fillText(wd, gridX + i * colW + colW / 2, gridY + 20);
+        ctx.textAlign = 'center';
+        ctx.fillText(h, calX + i * colW + colW / 2, calY + 24);
       });
 
-      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-      const leadingEmpty = (firstDay + 6) % 7;
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const startY = gridY + 34;
+      const firstDow = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
+      const totalCells = firstDow + stats.daysInMonth;
+      const rows = Math.ceil(totalCells / 7);
+      const rowH = (calH - 44) / rows;
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const idx = leadingEmpty + d - 1;
-        const col = idx % 7;
-        const row = Math.floor(idx / 7);
-        const cx = gridX + col * colW + 4;
-        const cy = startY + row * rowH + 4;
-        const cw = colW - 8;
-        const ch = rowH - 8;
+      for (let d = 1; d <= stats.daysInMonth; d++) {
+        const idx = firstDow + (d - 1);
+        const r = Math.floor(idx / 7);
+        const c = idx % 7;
+        const x = calX + c * colW + 4;
+        const y = calY + 40 + r * rowH + 4;
+        const w = colW - 8;
+        const h = rowH - 8;
 
-        const key = toDateKey(viewYear, viewMonth, d);
-        const fest = isFestiveKey(key);
-        const entry = state.assignments[key];
-        const shift = entry ? getShiftByCode(entry.code) : null;
-
-        // Cell box
-        ctx.fillStyle = fest ? '#fffbeb' : '#ffffff';
-        ctx.strokeStyle = fest ? '#fde68a' : '#e2e8f0';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(cx, cy, cw, ch, 10);
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        renderRoundedRect(ctx, x, y, w, h, 10);
         ctx.fill();
         ctx.stroke();
 
-        // Day number
         ctx.textAlign = 'left';
-        ctx.fillStyle = fest ? '#e11d48' : '#334155';
-        ctx.font = 'bold 16px Inter, sans-serif';
-        ctx.fillText(String(d), cx + 10, cy + 24);
+        ctx.fillStyle = c >= 5 ? '#e11d48' : '#475569';
+        ctx.font = '700 16px Inter, sans-serif';
+        ctx.fillText(String(d), x + 10, y + 24);
 
-        // Shift badge
-        if (shift) {
-          ctx.fillStyle = shift.bg;
-          ctx.beginPath();
-          ctx.roundRect(cx + 8, cy + 34, cw - 16, 38, 8);
+        const key = makeDateKey(viewYear, viewMonth, d);
+        const info = getAssignmentMetrics(key, viewYear, viewMonth, d);
+        if (info) {
+          ctx.fillStyle = info.shift.bg;
+          renderRoundedRect(ctx, x + 8, y + h * 0.44, w - 16, h * 0.44, 8);
           ctx.fill();
 
-          ctx.fillStyle = shift.text;
+          ctx.fillStyle = info.shift.text;
+          ctx.font = '800 20px Inter, sans-serif';
           ctx.textAlign = 'center';
-          ctx.font = 'bold 18px Inter, sans-serif';
-          ctx.fillText(shift.code, cx + cw / 2, cy + 59);
+          ctx.fillText(info.code, x + w / 2, y + h * 0.73);
         }
       }
 
-      // Legend sidebar
-      const legX = 870;
-      const legY = 125;
-      const legW = 290;
-      const legH = 590;
+      const legX = 882, legY = 132, legW = 314, legH = 670;
       ctx.fillStyle = '#f8fafc';
       ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(legX, legY, legW, legH, 16);
+      renderRoundedRect(ctx, legX, legY, legW, legH, 16);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#475569';
-      ctx.font = 'bold 15px Inter, sans-serif';
-      ctx.fillText('LEYENDA DEL MES', legX + 20, legY + 36);
+      ctx.fillStyle = '#334155';
+      ctx.font = '800 18px Inter, sans-serif';
+      ctx.fillText('LEYENDA DEL MES', legX + 22, legY + 40);
 
-      let ly = legY + 62;
-      if (stats.orderedUsedShifts.length === 0) {
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '500 14px Inter, sans-serif';
-        ctx.fillText('Sin turnos asignados', legX + 20, ly + 20);
-      } else {
-        stats.orderedUsedShifts.slice(0, 12).forEach(s => {
-          ctx.fillStyle = s.bg;
-          ctx.beginPath();
-          ctx.roundRect(legX + 20, ly, 56, 32, 8);
-          ctx.fill();
+      let ly = legY + 76;
+      stats.activeShiftsOrdered.forEach(s => {
+        ctx.fillStyle = s.bg;
+        renderRoundedRect(ctx, legX + 22, ly - 22, 74, 34, 8);
+        ctx.fill();
 
-          ctx.fillStyle = s.text;
-          ctx.textAlign = 'center';
-          ctx.font = 'bold 15px Inter, sans-serif';
-          ctx.fillText(s.code, legX + 48, ly + 22);
+        ctx.fillStyle = s.text;
+        ctx.font = '800 16px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.code, legX + 59, ly + 1);
 
-          ctx.textAlign = 'left';
-          ctx.fillStyle = '#1e293b';
-          ctx.font = 'bold 14px Inter, sans-serif';
-          ctx.fillText(s.name, legX + 86, ly + 15);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '600 17px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(s.name, legX + 108, ly + 1);
 
-          const sched = (s.start && s.end) ? `${s.start}–${s.end}` : (s.variableHours ? 'Editable' : fmtHours(s.hours));
-          ctx.fillStyle = '#64748b';
-          ctx.font = '500 12px Inter, sans-serif';
-          ctx.fillText(sched, legX + 86, ly + 31);
+        ly += 48;
+      });
 
-          ly += 42;
-        });
-      }
-
-      const fileName = `cuadrante-${MONTH_NAMES[viewMonth].toLowerCase()}-${viewYear}.png`;
       canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const file = new File([blob], fileName, { type: 'image/png' });
+        if (!blob) {
+          showToast('No se pudo generar la imagen', 'error');
+          return;
+        }
+        const filename = `cuadrante-${viewYear}-${pad2(viewMonth + 1)}.png`;
+        const file = new File([blob], filename, { type: 'image/png' });
+
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
               title: `Cuadrante ${MONTH_NAMES[viewMonth]} ${viewYear}`,
               files: [file]
             });
-            showToast('Imagen compartida');
+            return;
           } catch (err) {
-            if (err.name !== 'AbortError') showToast('No se pudo compartir', 'error');
+            if (err && err.name === 'AbortError') return;
           }
-        } else {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = fileName;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast('Imagen PNG descargada');
         }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Imagen descargada para enviar por WhatsApp');
       }, 'image/png');
+    }
+
+    // -----------------------------------------
+    // CONFIRM & TOAST
+    // -----------------------------------------
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg border text-center ${
+        type === 'error'
+          ? 'bg-rose-600 text-white border-rose-700'
+          : 'bg-slate-900 text-white border-slate-800'
+      }`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     // -----------------------------------------
     // INIT & EVENT LISTENERS
     // -----------------------------------------
     function init() {
+      applyAppIcons();
       loadState();
       renderCalendar();
 
@@ -1324,6 +1478,14 @@
         viewYear = 2027;
         viewMonth = 0;
         renderCalendar();
+      });
+
+      // PNG icon downloads for GitHub Pages
+      document.getElementById('download-apple-icon-btn').addEventListener('click', () => {
+        downloadPngIcon(180, 'apple-touch-icon.png');
+      });
+      document.getElementById('download-pwa-icon-btn').addEventListener('click', () => {
+        downloadPngIcon(512, 'icon-512.png');
       });
 
       // Day modal
