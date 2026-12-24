@@ -10,47 +10,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- html2canvas for WhatsApp PNG export -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-            }
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
         }
       }
     };
   </script>
   <style>
     body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f9;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Smooth tab transitions */
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .tab-panel.active { display: block; }
 
-    /* Hide scrollbars gracefully on horizontal areas */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Print Styles for clean 1-page PDF export */
+    /* Print CSS for clean 1-page PDF export */
     @media print {
       @page {
         size: landscape;
@@ -61,9 +41,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .no-print,
-      header,
-      nav,
+      #app-shell,
       #toast-container,
       #day-modal,
       #shift-modal,
@@ -71,94 +49,87 @@
       #export-controls {
         display: none !important;
       }
-      #app-shell {
-        display: none !important;
-      }
       #export-modal {
         position: static !important;
         display: block !important;
         background: #ffffff !important;
         padding: 0 !important;
+        overflow: visible !important;
       }
       #export-modal-inner {
         box-shadow: none !important;
         border: none !important;
         max-width: 100% !important;
-        max-height: none !important;
         margin: 0 !important;
-        padding: 0 !important;
         border-radius: 0 !important;
       }
       #export-capture-area {
-        border: none !important;
-        box-shadow: none !important;
         padding: 0 !important;
       }
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f8fafc] text-slate-900">
+<body class="min-h-screen bg-[#f4f6f9] text-slate-900">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
 
-  <!-- Main Application Shell -->
-  <div id="app-shell" class="max-w-5xl mx-auto min-h-screen flex flex-col pb-24 sm:pb-8">
+  <!-- Main App Shell -->
+  <div id="app-shell" class="max-w-4xl mx-auto min-h-screen flex flex-col pb-24 sm:pb-10">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 py-3 sm:px-6">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 sm:px-6 shadow-sm">
       <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <rect x="3" y="4" width="18" height="18" rx="3" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">Cuadrante de Turnos</h1>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">Cuadrante de Turnos</h1>
             <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">Control horario, nocturnidad y festivos</p>
           </div>
         </div>
 
-        <!-- Desktop Navigation Pills -->
-        <nav class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-          <button data-tab="calendario" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-blue-600 shadow-sm">Calendario</button>
-          <button data-tab="resumen" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">Resumen</button>
-          <button data-tab="turnos" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">Turnos</button>
-          <button data-tab="ajustes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">Ajustes</button>
+        <!-- Desktop Navigation -->
+        <nav class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" data-tab="calendario" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition bg-white text-blue-600 shadow-sm">Calendario</button>
+          <button type="button" data-tab="resumen" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">Resumen</button>
+          <button type="button" data-tab="turnos" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">Turnos</button>
+          <button type="button" data-tab="ajustes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">Ajustes</button>
         </nav>
       </div>
     </header>
 
-    <!-- Content Container -->
-    <main class="flex-1 px-3 py-4 sm:px-6 sm:py-6 space-y-4">
+    <!-- Main Content -->
+    <main class="flex-1 px-3 py-4 sm:px-6 sm:py-5 space-y-4">
 
       <!-- ===================================== -->
       <!-- TAB 1: CALENDARIO                     -->
       <!-- ===================================== -->
-      <section id="tab-calendario" class="tab-panel active space-y-4">
+      <section id="tab-calendario" class="tab-panel active space-y-3.5">
 
-        <!-- Calendar Controls Bar -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center justify-between sm:justify-start gap-2">
-            <button id="prev-month-btn" aria-label="Mes anterior" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-700 transition">
+        <!-- Month Navigation Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="prev-month-btn" aria-label="Mes anterior" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-700 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
             </button>
-            <div class="text-center min-w-[165px]">
-              <h2 id="current-month-label" class="text-base sm:text-lg font-bold text-slate-900 capitalize">Enero 2027</h2>
-              <p id="month-quick-stat" class="text-[11px] font-medium text-slate-500">0h trabajadas · 0h extra</p>
+            <div class="text-center min-w-0">
+              <h2 id="current-month-label" class="text-lg font-extrabold text-slate-900">Enero 2027</h2>
+              <p id="month-quick-stat" class="text-xs font-medium text-slate-500">0h trabajadas · 0h extra</p>
             </div>
-            <button id="next-month-btn" aria-label="Mes siguiente" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-700 transition">
+            <button type="button" id="next-month-btn" aria-label="Mes siguiente" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-700 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
-
           <div class="flex items-center gap-2">
-            <button id="go-2027-btn" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition active:scale-95">
+            <button type="button" id="go-2027-btn" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition active:scale-95">
               Ene 2027
             </button>
-            <button id="open-export-btn" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+            <button type="button" id="open-export-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
               </svg>
@@ -167,52 +138,43 @@
           </div>
         </div>
 
-        <!-- Quick KPI Strip inside Calendar -->
-        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-3">
-          <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 sm:p-3 shadow-sm">
-            <p class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wide">Totales</p>
-            <p id="mini-kpi-total" class="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5">0h</p>
+        <!-- 3 Compact Summary Cards -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Totales</p>
+            <p id="mini-kpi-total" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">0h</p>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 sm:p-3 shadow-sm">
-            <p class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wide">Extra</p>
-            <p id="mini-kpi-extra" class="text-base sm:text-xl font-extrabold text-rose-600 mt-0.5">0h</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Extra</p>
+            <p id="mini-kpi-extra" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">0h</p>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 sm:p-3 shadow-sm">
-            <p class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wide">Nocturnas</p>
-            <p id="mini-kpi-noct" class="text-base sm:text-xl font-extrabold text-indigo-600 mt-0.5">0h</p>
-          </div>
-          <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 sm:p-3 shadow-sm hidden sm:block">
-            <p class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wide">Festivas</p>
-            <p id="mini-kpi-fest" class="text-base sm:text-xl font-extrabold text-amber-600 mt-0.5">0h</p>
-          </div>
-          <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 sm:p-3 shadow-sm hidden sm:block">
-            <p class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wide">Base Mensual</p>
-            <p id="mini-kpi-base" class="text-base sm:text-xl font-extrabold text-slate-700 mt-0.5">162h</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Nocturnas</p>
+            <p id="mini-kpi-noct" class="text-lg sm:text-xl font-extrabold text-indigo-600 mt-0.5">0h</p>
           </div>
         </div>
 
-        <!-- Monthly Calendar Card -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
-          <!-- Weekday headers (Monday to Sunday) -->
+        <!-- 7-Column Calendar Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <!-- Weekday Header Row -->
           <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center">
-            <div class="py-2 text-[11px] sm:text-xs font-bold text-slate-500">Lun</div>
-            <div class="py-2 text-[11px] sm:text-xs font-bold text-slate-500">Mar</div>
-            <div class="py-2 text-[11px] sm:text-xs font-bold text-slate-500">Mié</div>
-            <div class="py-2 text-[11px] sm:text-xs font-bold text-slate-500">Jue</div>
-            <div class="py-2 text-[11px] sm:text-xs font-bold text-slate-500">Vie</div>
-            <div class="py-2 text-[11px] sm:text-xs font-bold text-rose-500">Sáb</div>
-            <div class="py-2 text-[11px] sm:text-xs font-bold text-rose-500">Dom</div>
+            <div class="py-2.5 text-[11px] sm:text-xs font-bold text-slate-600">Lun</div>
+            <div class="py-2.5 text-[11px] sm:text-xs font-bold text-slate-600">Mar</div>
+            <div class="py-2.5 text-[11px] sm:text-xs font-bold text-slate-600">Mié</div>
+            <div class="py-2.5 text-[11px] sm:text-xs font-bold text-slate-600">Jue</div>
+            <div class="py-2.5 text-[11px] sm:text-xs font-bold text-slate-600">Vie</div>
+            <div class="py-2.5 text-[11px] sm:text-xs font-bold text-rose-600">Sáb</div>
+            <div class="py-2.5 text-[11px] sm:text-xs font-bold text-rose-600">Dom</div>
           </div>
-
-          <!-- Calendar Grid -->
-          <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-slate-200/70"></div>
+          <!-- 7-Column Day Grid -->
+          <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-slate-200"></div>
         </div>
 
-        <!-- Dynamic Legend for Active Month -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-2.5">
+        <!-- Dynamic Active Month Legend -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <h3 class="text-xs sm:text-sm font-bold text-slate-800">Leyenda de turnos usados este mes</h3>
-            <span class="text-[11px] text-slate-500">Pulsa cualquier día para asignar</span>
+            <span id="legend-hint" class="text-[11px] text-slate-500">Pulsa cualquier día para asignar</span>
           </div>
           <div id="month-active-legend" class="flex flex-wrap gap-2"></div>
         </div>
@@ -222,158 +184,138 @@
       <!-- ===================================== -->
       <!-- TAB 2: RESUMEN                        -->
       <!-- ===================================== -->
-      <section id="tab-resumen" class="tab-panel space-y-4">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section id="tab-resumen" class="tab-panel space-y-3.5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Resumen del Mes</h2>
-            <p id="resumen-month-subtitle" class="text-xs sm:text-sm text-slate-500">Enero 2027</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Resumen Mensual</h2>
+            <p id="resumen-month-subtitle" class="text-xs text-slate-500 font-medium">Enero 2027</p>
           </div>
-          <button onclick="switchTab('calendario')" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
-            Volver al calendario
+          <button type="button" onclick="switchTab('calendario')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+            Ir al calendario
           </button>
         </div>
 
-        <!-- Main KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500">Horas Totales</p>
-            <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0h</p>
-            <p id="kpi-days-worked" class="text-[11px] text-slate-500 mt-1">0 días asignados</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Horas Totales</p>
+            <p id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0h</p>
+            <p id="kpi-days-worked" class="text-[11px] text-slate-500 mt-0.5">0 días asignados</p>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500">Base Mensual</p>
-            <p id="kpi-base" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">162h</p>
-            <p id="kpi-base-diff" class="text-[11px] text-slate-500 mt-1">Faltan 162h para base</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Base Mensual</p>
+            <p id="kpi-base" class="text-2xl font-extrabold text-blue-600 mt-1">162h</p>
+            <p id="kpi-base-diff" class="text-[11px] text-slate-500 mt-0.5">Faltan 162h</p>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500">Horas Extra</p>
-            <p id="kpi-extra" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0h</p>
-            <p class="text-[11px] text-slate-500 mt-1">Por encima de la base</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Horas Extra</p>
+            <p id="kpi-extra" class="text-2xl font-extrabold text-rose-600 mt-1">0h</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Sobre la base</p>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500">Horas Nocturnas</p>
-            <p id="kpi-noct" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">0h</p>
-            <p class="text-[11px] text-slate-500 mt-1">Desde las 22:00</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Horas Nocturnas</p>
+            <p id="kpi-noct" class="text-2xl font-extrabold text-indigo-600 mt-1">0h</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Desde las 22:00</p>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm col-span-2 lg:col-span-1">
-            <p class="text-xs font-semibold text-slate-500">Horas Festivas</p>
-            <p id="kpi-fest" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0h</p>
-            <p class="text-[11px] text-slate-500 mt-1">Sáb/Dom + manuales</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm col-span-2 sm:col-span-2">
+            <p class="text-[11px] font-semibold text-slate-500">Horas Festivas</p>
+            <p id="kpi-fest" class="text-2xl font-extrabold text-amber-600 mt-1">0h</p>
+            <p id="kpi-fest-days" class="text-[11px] text-slate-500 mt-0.5">0 días festivos trabajados (Sáb/Dom + manuales)</p>
           </div>
         </div>
 
-        <!-- Progress Bar toward Monthly Base -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between text-sm">
             <span class="font-bold text-slate-800">Progreso hacia la base mensual</span>
             <span id="base-progress-pct" class="font-bold text-blue-600">0%</span>
           </div>
-          <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
-            <div id="base-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div id="base-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width:0%"></div>
           </div>
           <p id="base-progress-caption" class="text-xs text-slate-500">0h de 162h completadas.</p>
         </div>
 
-        <!-- Breakdown Chart by Shift Type -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Desglose por tipo de turno</h3>
-          <div id="shift-breakdown-list" class="space-y-3"></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Desglose por tipo de turno</h3>
+          <div id="shift-breakdown-list" class="space-y-2.5"></div>
         </div>
       </section>
 
       <!-- ===================================== -->
-      <!-- TAB 3: CATÁLOGO DE TURNOS             -->
+      <!-- TAB 3: TURNOS (CATÁLOGO Y ORDEN)      -->
       <!-- ===================================== -->
-      <section id="tab-turnos" class="tab-panel space-y-4">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section id="tab-turnos" class="tab-panel space-y-3.5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Catálogo de Turnos</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Edita tus turnos existentes o crea nuevos turnos personalizados.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Catálogo y Prioridad de Turnos</h2>
+            <p class="text-xs text-slate-500">Usa ▲ y ▼ para ordenar. Este orden se aplica en toda la app y al compartir.</p>
           </div>
-          <button id="open-new-shift-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+          <button type="button" id="open-new-shift-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
             Nuevo turno
           </button>
         </div>
 
-        <!-- Shifts Grid -->
-        <div id="shifts-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="shifts-catalog-list" class="space-y-2.5"></div>
       </section>
 
       <!-- ===================================== -->
-      <!-- TAB 4: AJUSTES / BACKUP               -->
+      <!-- TAB 4: AJUSTES                        -->
       <!-- ===================================== -->
-      <section id="tab-ajustes" class="tab-panel space-y-4">
-        <!-- Base Hours Setting -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Configuración de Jornada</h2>
+      <section id="tab-ajustes" class="tab-panel space-y-3.5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900">Jornada Base Mensual</h2>
           <div class="flex flex-col sm:flex-row sm:items-end gap-3">
             <div class="flex-1 max-w-xs">
               <label for="setting-base-hours" class="block text-xs font-semibold text-slate-600 mb-1">Horas base mensuales</label>
-              <input id="setting-base-hours" type="number" step="0.5" min="1" max="400" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" value="162" />
+              <input id="setting-base-hours" type="number" step="0.5" min="1" max="400" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" value="162" />
             </div>
-            <button id="save-settings-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition active:scale-95">
+            <button type="button" id="save-settings-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition active:scale-95">
               Guardar ajuste
             </button>
           </div>
-          <p class="text-xs text-slate-500">Todas las horas trabajadas por encima de esta base se contabilizan automáticamente como <strong>Horas Extra</strong>.</p>
+          <p class="text-xs text-slate-500">Las horas por encima de este valor se contabilizan como <strong>Horas Extra</strong>.</p>
         </div>
 
-        <!-- Manual Festive Days Manager -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold text-slate-900">Días Festivos Manuales</h3>
-          <p class="text-xs text-slate-500">Los sábados y domingos ya se marcan automáticamente como festivos. Aquí puedes añadir festivos adicionales (Navidad, locales, etc.).</p>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="manual-festive-input" type="date" class="flex-1 max-w-xs px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button id="add-festive-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition active:scale-95">
-              Añadir festivo
-            </button>
-          </div>
-          <div id="manual-festives-list" class="flex flex-wrap gap-2 pt-1"></div>
-        </div>
-
-        <!-- Backup JSON Export / Import -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold text-slate-900">Copia de Seguridad (Backup JSON)</h3>
-          <p class="text-xs text-slate-500">Todos tus cambios se guardan automáticamente en este dispositivo. Exporta una copia JSON para guardarla o pasarla a otro dispositivo.</p>
-          <div class="flex flex-wrap gap-2.5 pt-1">
-            <button id="export-json-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
-              Exportar datos (.json)
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">Copia de Seguridad (JSON)</h3>
+          <p class="text-xs text-slate-500">Tus datos se guardan automáticamente en este dispositivo. Exporta o importa una copia cuando quieras.</p>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="export-json-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
+              Exportar JSON
             </button>
             <label class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer transition active:scale-95">
-              Importar backup (.json)
+              Importar JSON
               <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
             </label>
           </div>
         </div>
 
-        <!-- Danger Zone -->
-        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 sm:p-5 space-y-3">
-          <h3 class="text-base font-bold text-rose-800">Restablecer aplicación</h3>
-          <p class="text-xs text-rose-700">Borra todos los turnos asignados y restaura el catálogo original de fábrica. Esta acción pide confirmación.</p>
-          <button id="reset-all-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition active:scale-95">
-            Borrar todo y restaurar
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-3">
+          <h3 class="text-base font-extrabold text-rose-800">Restablecer datos</h3>
+          <p class="text-xs text-rose-700">Borra todos los turnos asignados y restaura el catálogo original de 16 turnos.</p>
+          <button type="button" id="reset-all-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition active:scale-95">
+            Restablecer aplicación
           </button>
         </div>
       </section>
 
     </main>
 
-    <!-- Mobile Bottom Navigation Bar -->
+    <!-- Fixed Mobile Bottom Navigation Bar -->
     <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 flex items-center justify-around shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
-      <button data-tab="calendario" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-blue-600">
+      <button type="button" data-tab="calendario" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-blue-600">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span class="text-[10px] font-bold">Calendario</span>
       </button>
-      <button data-tab="resumen" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500">
+      <button type="button" data-tab="resumen" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
         <span class="text-[10px] font-bold">Resumen</span>
       </button>
-      <button data-tab="turnos" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500">
+      <button type="button" data-tab="turnos" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         <span class="text-[10px] font-bold">Turnos</span>
       </button>
-      <button data-tab="ajustes" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500">
+      <button type="button" data-tab="ajustes" class="nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
         <span class="text-[10px] font-bold">Ajustes</span>
       </button>
@@ -384,48 +326,39 @@
   <!-- MODAL: ASSIGN SHIFT TO DAY            -->
   <!-- ===================================== -->
   <div id="day-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div>
-          <h3 id="day-modal-title" class="text-base font-bold text-slate-900 capitalize">Viernes, 1 de enero</h3>
-          <p id="day-modal-subtitle" class="text-xs text-slate-500">Selecciona un turno para este día</p>
+          <h3 id="day-modal-title" class="text-base font-extrabold text-slate-900 capitalize">Viernes, 1 de enero</h3>
+          <p class="text-xs text-slate-500">Selecciona un turno para asignar</p>
         </div>
-        <button id="close-day-modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+        <button type="button" id="close-day-modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <div class="p-4 overflow-y-auto space-y-4">
-        <!-- Shift Buttons Grid -->
-        <div id="day-modal-shifts" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+      <div class="p-4 overflow-y-auto space-y-3.5">
+        <div id="day-modal-shifts" class="grid grid-cols-4 gap-2"></div>
 
-        <!-- Custom Hours Input (shown when shift allows variable hours) -->
-        <div id="day-custom-hours-wrap" class="hidden bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-1.5">
+        <div id="day-custom-hours-wrap" class="hidden bg-purple-50 border border-purple-200 rounded-xl p-3 space-y-1.5">
           <label for="day-custom-hours" class="block text-xs font-bold text-purple-900">Horas personalizadas para este día</label>
-          <input id="day-custom-hours" type="number" step="0.25" min="0" max="24" placeholder="Ej: 7.5" class="w-full px-3 py-2 rounded-lg border border-purple-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input id="day-custom-hours" type="number" step="0.25" min="0" max="24" placeholder="Ej: 7.5" class="w-full px-3 py-2 rounded-lg border border-purple-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
 
-        <!-- Festive Toggle -->
         <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
           <div>
-            <span class="block text-sm font-semibold text-slate-800">Día festivo manual</span>
+            <span class="block text-sm font-semibold text-slate-800">Festivo manual</span>
             <span id="day-festive-hint" class="block text-[11px] text-slate-500">Marca si este día cuenta como festivo</span>
           </div>
           <input id="day-festive-toggle" type="checkbox" class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
         </label>
-
-        <!-- Note -->
-        <div>
-          <label for="day-note-input" class="block text-xs font-semibold text-slate-600 mb-1">Nota opcional</label>
-          <input id="day-note-input" type="text" placeholder="Ej: Cambio con compañero..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
       </div>
 
       <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center gap-2">
-        <button id="clear-day-btn" class="px-4 py-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-sm font-semibold transition">
+        <button type="button" id="clear-day-btn" class="px-4 py-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-sm font-semibold transition">
           Quitar turno
         </button>
-        <button id="save-day-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+        <button type="button" id="save-day-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
           Guardar
         </button>
       </div>
@@ -436,15 +369,15 @@
   <!-- MODAL: CREATE / EDIT SHIFT            -->
   <!-- ===================================== -->
   <div id="shift-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <h3 id="shift-modal-title" class="text-base font-bold text-slate-900">Nuevo turno</h3>
-        <button id="close-shift-modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+        <h3 id="shift-modal-title" class="text-base font-extrabold text-slate-900">Nuevo turno</h3>
+        <button type="button" id="close-shift-modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <div class="p-4 overflow-y-auto space-y-3.5">
+      <div class="p-4 overflow-y-auto space-y-3">
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label for="sf-code" class="block text-xs font-semibold text-slate-600 mb-1">Código *</label>
@@ -452,30 +385,33 @@
           </div>
           <div class="col-span-2">
             <label for="sf-name" class="block text-xs font-semibold text-slate-600 mb-1">Nombre *</label>
-            <input id="sf-name" type="text" placeholder="Ej: Mañana reforzada" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <div>
-            <label for="sf-color" class="block text-xs font-semibold text-slate-600 mb-1">Color</label>
-            <input id="sf-color" type="color" value="#fde047" class="w-12 h-10 rounded-lg border border-slate-300 cursor-pointer bg-white p-0.5" />
-          </div>
-          <div class="flex-1">
-            <span class="block text-xs font-semibold text-slate-600 mb-1">Vista previa</span>
-            <div id="sf-preview-badge" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-slate-900 border border-black/10" style="background-color:#fde047;">
-              M2 · Mañana reforzada
-            </div>
+            <input id="sf-name" type="text" placeholder="Ej: Mañana especial" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="sf-start" class="block text-xs font-semibold text-slate-600 mb-1">Hora inicio</label>
+            <label for="sf-bg" class="block text-xs font-semibold text-slate-600 mb-1">Color fondo</label>
+            <input id="sf-bg" type="color" value="#fef08a" class="w-full h-10 rounded-lg border border-slate-300 cursor-pointer bg-white p-0.5" />
+          </div>
+          <div>
+            <label for="sf-text" class="block text-xs font-semibold text-slate-600 mb-1">Color texto</label>
+            <input id="sf-text" type="color" value="#854d0e" class="w-full h-10 rounded-lg border border-slate-300 cursor-pointer bg-white p-0.5" />
+          </div>
+        </div>
+
+        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">Vista previa:</span>
+          <span id="sf-preview-badge" class="px-3 py-1 rounded-lg text-xs font-extrabold border border-black/5" style="background:#fef08a;color:#854d0e;">M2</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sf-start" class="block text-xs font-semibold text-slate-600 mb-1">Inicio (opcional)</label>
             <input id="sf-start" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label for="sf-end" class="block text-xs font-semibold text-slate-600 mb-1">Hora fin</label>
+            <label for="sf-end" class="block text-xs font-semibold text-slate-600 mb-1">Fin (opcional)</label>
             <input id="sf-end" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
@@ -483,30 +419,25 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="sf-hours" class="block text-xs font-semibold text-slate-600 mb-1">Horas totales</label>
-            <input id="sf-hours" type="number" step="0.01" min="0" max="24" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="sf-hours" type="number" step="0.01" min="0" max="24" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label for="sf-noct" class="block text-xs font-semibold text-slate-600 mb-1">Horas nocturnas</label>
-            <input id="sf-noct" type="number" step="0.01" min="0" max="24" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="sf-noct" type="number" step="0.01" min="0" max="24" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
         <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-          <span class="text-xs font-semibold text-slate-700">Calcular nocturnidad auto (22:00–06:00)</span>
-          <input id="sf-auto-noct" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
-        </label>
-
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-          <span class="text-xs font-semibold text-slate-700">Permitir horas variables por día (ej: PR)</span>
-          <input id="sf-variable-hours" type="checkbox" class="w-4 h-4 accent-purple-600" />
+          <span class="text-xs font-semibold text-slate-700">Permitir editar horas por día (ej: PR)</span>
+          <input id="sf-variable" type="checkbox" class="w-4 h-4 accent-purple-600" />
         </label>
       </div>
 
       <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center gap-2">
-        <button id="delete-shift-btn" class="hidden px-4 py-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-sm font-semibold transition">
+        <button type="button" id="delete-shift-btn" class="hidden px-4 py-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-sm font-semibold transition">
           Eliminar
         </button>
-        <button id="save-shift-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+        <button type="button" id="save-shift-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
           Guardar turno
         </button>
       </div>
@@ -514,54 +445,46 @@
   </div>
 
   <!-- ===================================== -->
-  <!-- MODAL: EXPORT / SHARE (PDF & WHATSAPP)-->
+  <!-- MODAL: COMPARTIR / PDF                -->
   <!-- ===================================== -->
   <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-2 sm:p-4 overflow-y-auto">
     <div id="export-modal-inner" class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <!-- Action bar (hidden when printing) -->
       <div id="export-controls" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200">
         <div>
-          <h3 class="text-sm sm:text-base font-bold text-slate-900">Vista previa para compartir</h3>
-          <p class="text-[11px] text-slate-500">Incluye únicamente la leyenda de los turnos usados este mes</p>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Compartir cuadrante</h3>
+          <p class="text-[11px] text-slate-500">Leyenda dinámica ordenada según tu prioridad</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="print-pdf-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
-            Guardar PDF
+          <button type="button" id="print-pdf-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+            Guardar / Imprimir PDF
           </button>
-          <button id="share-whatsapp-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-            WhatsApp / Imagen
+          <button type="button" id="share-img-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+            Compartir imagen (WhatsApp)
           </button>
-          <button id="close-export-modal" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600">
+          <button type="button" id="close-export-modal" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Capture area for PDF & html2canvas -->
       <div id="export-capture-area" class="bg-white p-4 sm:p-6">
         <div class="flex flex-col md:flex-row gap-5">
-          <!-- Calendar side -->
           <div class="flex-1 min-w-0">
-            <div class="flex items-baseline justify-between mb-3 border-b border-slate-200 pb-2">
-              <h2 id="export-month-title" class="text-xl font-extrabold text-slate-900 capitalize">Enero 2027</h2>
+            <div class="flex items-baseline justify-between mb-3 pb-2 border-b border-slate-200">
+              <h2 id="export-month-title" class="text-xl font-extrabold text-slate-900">Enero 2027</h2>
               <span id="export-month-summary" class="text-xs font-semibold text-slate-500">0h totales</span>
             </div>
             <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500 mb-1">
               <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div>
-              <div class="text-rose-500">Sáb</div><div class="text-rose-500">Dom</div>
+              <div class="text-rose-600">Sáb</div><div class="text-rose-600">Dom</div>
             </div>
             <div id="export-calendar-grid" class="grid grid-cols-7 gap-1"></div>
           </div>
 
-          <!-- Dynamic Legend side -->
-          <div class="w-full md:w-60 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col">
+          <div class="w-full md:w-64 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5">Leyenda del mes</h3>
             <div id="export-dynamic-legend" class="space-y-2 flex-1"></div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 text-[10px] text-slate-400 font-medium">
-              Generado con Cuadrante de Turnos
-            </div>
+            <p class="mt-3 pt-2 border-t border-slate-200 text-[10px] text-slate-400 font-medium">Cuadrante de Turnos</p>
           </div>
         </div>
       </div>
@@ -569,42 +492,42 @@
   </div>
 
   <!-- ===================================== -->
-  <!-- MODAL: CONFIRMATION DIALOG            -->
+  <!-- MODAL: CONFIRMATION                   -->
   <!-- ===================================== -->
-  <div id="confirm-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
-      <h3 id="confirm-title" class="text-base font-bold text-slate-900">¿Estás seguro?</h3>
+  <div id="confirm-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">¿Estás seguro?</h3>
       <p id="confirm-message" class="text-sm text-slate-600">Esta acción no se puede deshacer.</p>
       <div class="flex justify-end gap-2">
-        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700">Cancelar</button>
-        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white">Confirmar</button>
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700">Cancelar</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white">Confirmar</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================== -->
-  <!-- APPLICATION LOGIC                     -->
+  <!-- JAVASCRIPT                            -->
   <!-- ===================================== -->
   <script>
-    const STORAGE_KEY = 'cuadrante_turnos_v1';
+    const STORAGE_KEY = 'cuadrante_turnos_v2';
 
     const DEFAULT_SHIFTS = [
-      { code: 'D',    name: 'Día (12h)',             color: '#facc15', start: '07:00', end: '19:00', hours: 12,   noct: 0,   autoNoct: true,  variableHours: false },
-      { code: 'DD',   name: 'Día Doble / Jefe (12h)',color: '#93c5fd', start: '07:00', end: '19:00', hours: 12,   noct: 0,   autoNoct: true,  variableHours: false },
-      { code: 'E',    name: 'Noche E (12h)',         color: '#facc15', start: '19:00', end: '07:00', hours: 12,   noct: 8,   autoNoct: true,  variableHours: false },
-      { code: 'EE',   name: 'Noche EE / Jefe (12h)', color: '#93c5fd', start: '19:00', end: '07:00', hours: 12,   noct: 8,   autoNoct: true,  variableHours: false },
-      { code: 'M',    name: 'Mañana (Amarillo)',     color: '#fde047', start: '07:00', end: '15:00', hours: 8,    noct: 0,   autoNoct: true,  variableHours: false },
-      { code: 'MM',   name: 'Mañana (Azul)',         color: '#93c5fd', start: '07:00', end: '15:00', hours: 8,    noct: 0,   autoNoct: true,  variableHours: false },
-      { code: 'T',    name: 'Tarde (Amarillo)',      color: '#fde047', start: '15:00', end: '23:00', hours: 8,    noct: 1,   autoNoct: true,  variableHours: false },
-      { code: 'TT',   name: 'Tarde (Azul)',          color: '#93c5fd', start: '15:00', end: '23:00', hours: 8,    noct: 1,   autoNoct: true,  variableHours: false },
-      { code: 'N',    name: 'Noche (Amarillo)',      color: '#fde047', start: '23:00', end: '07:00', hours: 8,    noct: 7,   autoNoct: true,  variableHours: false },
-      { code: 'NN',   name: 'Noche (Azul)',          color: '#93c5fd', start: '23:00', end: '07:00', hours: 8,    noct: 7,   autoNoct: true,  variableHours: false },
-      { code: 'A',    name: 'Turno A',               color: '#fdba74', start: '10:00', end: '16:00', hours: 6,    noct: 0,   autoNoct: true,  variableHours: false },
-      { code: 'B',    name: 'Turno B',               color: '#fbcfe8', start: '16:00', end: '22:30', hours: 6.5,  noct: 0.5, autoNoct: true,  variableHours: false },
-      { code: 'VC',   name: 'Vacaciones',            color: '#86efac', start: '',      end: '',      hours: 5.22, noct: 0,   autoNoct: false, variableHours: false },
-      { code: 'TIRO', name: 'Tiro',                  color: '#cbd5e1', start: '',      end: '',      hours: 3,    noct: 0,   autoNoct: false, variableHours: false },
-      { code: 'CR',   name: 'Curso',                 color: '#a5f3fc', start: '',      end: '',      hours: 10,   noct: 0,   autoNoct: false, variableHours: false },
-      { code: 'PR',   name: 'Permiso Retribuido',    color: '#c084fc', start: '',      end: '',      hours: 0,    noct: 0,   autoNoct: false, variableHours: true  },
+      { code: 'D',    name: 'Día (12h)',          start: '07:00', end: '19:00', hours: 12,   noct: 0,   bg: '#fef08a', text: '#854d0e', variableHours: false },
+      { code: 'DD',   name: 'Día Doble (12h)',    start: '07:00', end: '19:00', hours: 12,   noct: 0,   bg: '#bfdbfe', text: '#1e40af', variableHours: false },
+      { code: 'E',    name: 'Noche E (12h)',      start: '19:00', end: '07:00', hours: 12,   noct: 8,   bg: '#fef08a', text: '#854d0e', variableHours: false },
+      { code: 'EE',   name: 'Noche EE (12h)',     start: '19:00', end: '07:00', hours: 12,   noct: 8,   bg: '#bfdbfe', text: '#1e40af', variableHours: false },
+      { code: 'M',    name: 'Mañana',             start: '07:00', end: '15:00', hours: 8,    noct: 0,   bg: '#fef08a', text: '#854d0e', variableHours: false },
+      { code: 'MM',   name: 'Mañana Doble',       start: '07:00', end: '15:00', hours: 8,    noct: 0,   bg: '#bfdbfe', text: '#1e40af', variableHours: false },
+      { code: 'T',    name: 'Tarde',              start: '15:00', end: '23:00', hours: 8,    noct: 1,   bg: '#fef08a', text: '#854d0e', variableHours: false },
+      { code: 'TT',   name: 'Tarde Doble',        start: '15:00', end: '23:00', hours: 8,    noct: 1,   bg: '#bfdbfe', text: '#1e40af', variableHours: false },
+      { code: 'N',    name: 'Noche',              start: '23:00', end: '07:00', hours: 8,    noct: 7,   bg: '#fef08a', text: '#854d0e', variableHours: false },
+      { code: 'NN',   name: 'Noche Doble',        start: '23:00', end: '07:00', hours: 8,    noct: 7,   bg: '#bfdbfe', text: '#1e40af', variableHours: false },
+      { code: 'A',    name: 'Turno A',            start: '10:00', end: '16:00', hours: 6,    noct: 0,   bg: '#fed7aa', text: '#9a3412', variableHours: false },
+      { code: 'B',    name: 'Turno B',            start: '16:00', end: '22:30', hours: 6.5,  noct: 0.5, bg: '#fed7aa', text: '#9a3412', variableHours: false },
+      { code: 'VC',   name: 'Vacaciones',         start: '',      end: '',      hours: 5.22, noct: 0,   bg: '#bef264', text: '#3f6212', variableHours: false },
+      { code: 'TIRO', name: 'Tiro',               start: '',      end: '',      hours: 3,    noct: 0,   bg: '#e2e8f0', text: '#334155', variableHours: false },
+      { code: 'CR',   name: 'Curso',              start: '',      end: '',      hours: 10,   noct: 0,   bg: '#a5f3fc', text: '#155e75', variableHours: false },
+      { code: 'PR',   name: 'Permiso retribuido', start: '',      end: '',      hours: 0,    noct: 0,   bg: '#e9d5ff', text: '#6b21a8', variableHours: true  }
     ];
 
     const MONTH_NAMES = [
@@ -612,10 +535,13 @@
       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ];
 
-    // App State
+    function cloneDefaults() {
+      return DEFAULT_SHIFTS.map(s => Object.assign({}, s));
+    }
+
     let state = {
-      shifts: structuredClone(DEFAULT_SHIFTS),
-      assignments: {},      // { 'YYYY-MM-DD': { code: 'E', customHours: null, note: '' } }
+      shifts: cloneDefaults(),
+      assignments: {},      // { 'YYYY-MM-DD': { code: 'D', customHours: null } }
       manualFestives: [],   // ['YYYY-MM-DD', ...]
       settings: { baseHours: 162 }
     };
@@ -628,74 +554,85 @@
     let confirmCallback = null;
 
     // -----------------------------------------
-    // HELPERS: DATE, FORMATTING, CALCULATION
+    // SAFE STORAGE
+    // -----------------------------------------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.shifts) && parsed.shifts.length > 0) {
+          state.shifts = parsed.shifts.map(s => ({
+            code: String(s.code || '').toUpperCase(),
+            name: String(s.name || s.code || ''),
+            start: s.start || '',
+            end: s.end || '',
+            hours: Number(s.hours) || 0,
+            noct: Number(s.noct) || 0,
+            bg: s.bg || s.color || '#fef08a',
+            text: s.text || '#0f172a',
+            variableHours: Boolean(s.variableHours)
+          }));
+          state.assignments = (parsed.assignments && typeof parsed.assignments === 'object') ? parsed.assignments : {};
+          state.manualFestives = Array.isArray(parsed.manualFestives) ? parsed.manualFestives : [];
+          state.settings = (parsed.settings && Number(parsed.settings.baseHours) > 0) ? parsed.settings : { baseHours: 162 };
+        }
+      } catch (err) {
+        console.warn('localStorage corrupto o inaccesible, usando valores por defecto:', err);
+        state = {
+          shifts: cloneDefaults(),
+          assignments: {},
+          manualFestives: [],
+          settings: { baseHours: 162 }
+        };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('No se pudo guardar en localStorage', 'error');
+      }
+    }
+
+    // -----------------------------------------
+    // HELPERS
     // -----------------------------------------
     function pad(n) { return String(n).padStart(2, '0'); }
     function toDateKey(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
     function fmtHours(num) {
-      const rounded = Math.round((Number(num) || 0) * 100) / 100;
-      return `${rounded.toString().replace('.', ',')}h`;
+      const val = Math.round((Number(num) || 0) * 100) / 100;
+      return `${val.toString().replace('.', ',')}h`;
     }
-
     function isWeekend(y, m, d) {
-      const dow = new Date(y, m, d).getDay(); // 0=Dom, 6=Sab
+      const dow = new Date(y, m, d).getDay();
       return dow === 0 || dow === 6;
     }
-
     function isFestiveKey(dateKey) {
-      const [y, m, d] = dateKey.split('-').map(Number);
-      return isWeekend(y, m - 1, d) || state.manualFestives.includes(dateKey);
+      const parts = dateKey.split('-').map(Number);
+      return isWeekend(parts[0], parts[1] - 1, parts[2]) || state.manualFestives.includes(dateKey);
     }
-
-    function parseTimeToMinutes(t) {
-      if (!t || !t.includes(':')) return null;
-      const [hh, mm] = t.split(':').map(Number);
-      return hh * 60 + mm;
-    }
-
-    // Automatic hours & nocturnity calculation (22:00–06:00 window)
-    function calcShiftFromTimes(startStr, endStr) {
-      const s = parseTimeToMinutes(startStr);
-      let e = parseTimeToMinutes(endStr);
-      if (s === null || e === null) return { hours: 0, noct: 0 };
-      if (e <= s) e += 1440; // crosses midnight
-
-      const totalHours = (e - s) / 60;
-
-      // Nocturnal window: 22:00 (1320) to 06:00 (+1 day = 1800)
-      // Also check previous day's tail: 00:00 (0) to 06:00 (360)
-      let noctMins = 0;
-      const overlap = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
-      noctMins += overlap(s, e, 0, 360);
-      noctMins += overlap(s, e, 1320, 1800);
-
-      return {
-        hours: Math.round(totalHours * 100) / 100,
-        noct: Math.round((noctMins / 60) * 100) / 100
-      };
-    }
-
     function getShiftByCode(code) {
       return state.shifts.find(s => s.code === code) || null;
     }
-
     function getEntryHours(entry, shift) {
       if (!shift) return 0;
-      if (entry.customHours !== null && entry.customHours !== undefined && entry.customHours !== '') {
+      if (entry && entry.customHours !== null && entry.customHours !== undefined && entry.customHours !== '') {
         return Number(entry.customHours) || 0;
       }
       return Number(shift.hours) || 0;
     }
 
-    // Compute all metrics for current viewed month
     function computeMonthStats(y, m) {
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       let totalHours = 0;
       let noctHours = 0;
       let festHours = 0;
+      let festDays = 0;
       let daysWorked = 0;
-      const usedCodes = new Set();
-      const breakdown = {}; // { code: { count, hours, noct, fest, shift } }
+      const usedSet = new Set();
+      const breakdown = {};
 
       for (let d = 1; d <= daysInMonth; d++) {
         const key = toDateKey(y, m, d);
@@ -706,85 +643,56 @@
 
         const h = getEntryHours(entry, shift);
         const n = Number(shift.noct) || 0;
-        const fest = isFestiveKey(key) ? h : 0;
+        const isFest = isFestiveKey(key);
+        const f = isFest ? h : 0;
 
         totalHours += h;
         noctHours += n;
-        festHours += fest;
+        festHours += f;
+        if (isFest) festDays += 1;
         daysWorked += 1;
-        usedCodes.add(shift.code);
+        usedSet.add(shift.code);
 
         if (!breakdown[shift.code]) {
-          breakdown[shift.code] = { count: 0, hours: 0, noct: 0, fest: 0, shift };
+          breakdown[shift.code] = { count: 0, hours: 0, noct: 0, fest: 0, shift: shift };
         }
         breakdown[shift.code].count += 1;
         breakdown[shift.code].hours += h;
         breakdown[shift.code].noct += n;
-        breakdown[shift.code].fest += fest;
+        breakdown[shift.code].fest += f;
       }
 
-      const base = Number(state.settings.baseHours) || 162;
-      const extra = Math.max(0, totalHours - base);
+      const baseHours = Number(state.settings.baseHours) || 162;
+      const extraHours = Math.max(0, totalHours - baseHours);
+      const orderedUsedShifts = state.shifts.filter(s => usedSet.has(s.code));
 
       return {
         totalHours: Math.round(totalHours * 100) / 100,
         noctHours: Math.round(noctHours * 100) / 100,
         festHours: Math.round(festHours * 100) / 100,
-        baseHours: base,
-        extraHours: Math.round(extra * 100) / 100,
-    // Ensure D and DD exist for users who already had data in localStorage
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.shifts)) {
-            state = {
-              shifts: parsed.shifts,
-              assignments: parsed.assignments || {},
-              manualFestives: Array.isArray(parsed.manualFestives) ? parsed.manualFestives : [],
-              settings: parsed.settings || { baseHours: 162 }
-            };
-            // Backfill D and DD if missing from an earlier saved session
-            const missingDefaults = [];
-            if (!state.shifts.some(s => s.code === 'D')) missingDefaults.push(structuredClone(DEFAULT_SHIFTS[0]));
-            if (!state.shifts.some(s => s.code === 'DD')) missingDefaults.push(structuredClone(DEFAULT_SHIFTS[1]));
-            if (missingDefaults.length > 0) {
-              state.shifts = [...missingDefaults, ...state.shifts];
-              saveState();
-            }
-          }
-        }
-      } catch (e) {
-        console.warn('Error cargando localStorage:', e);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('Error al guardar en el dispositivo', 'error');
-      }
+        festDays: festDays,
+        daysWorked: daysWorked,
+        baseHours: baseHours,
+        extraHours: Math.round(extraHours * 100) / 100,
+        orderedUsedShifts: orderedUsedShifts,
+        breakdown: breakdown
+      };
     }
 
     // -----------------------------------------
-    // UI: TOAST & CONFIRM MODAL
+    // UI: TOAST & CONFIRM
     // -----------------------------------------
-    function showToast(msg, type = 'success') {
+    function showToast(msg, type) {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : 'bg-slate-900 text-white';
-      el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-center transition-all duration-300`;
+      el.className = (type === 'error' ? 'bg-rose-600' : 'bg-slate-900') +
+        ' text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-center transition-all duration-300';
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
-        el.style.transform = 'translateY(-8px)';
         setTimeout(() => el.remove(), 300);
-      }, 2400);
+      }, 2200);
     }
 
     function openConfirm(title, message, onConfirm) {
@@ -804,23 +712,21 @@
     }
 
     // -----------------------------------------
-    // NAVIGATION
+    // TABS
     // -----------------------------------------
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.add('active');
+      const active = document.getElementById('tab-' + tabId);
+      if (active) active.classList.add('active');
 
-      // Desktop nav buttons
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabId) {
-          btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-blue-600 shadow-sm';
+          btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition bg-white text-blue-600 shadow-sm';
         } else {
-          btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+          btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900';
         }
       });
 
-      // Mobile nav buttons
       document.querySelectorAll('.nav-btn-mob').forEach(btn => {
         if (btn.dataset.tab === tabId) {
           btn.className = 'nav-btn-mob flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-blue-600';
@@ -829,212 +735,224 @@
         }
       });
 
+      if (tabId === 'calendario') renderCalendar();
       if (tabId === 'resumen') renderResumen();
       if (tabId === 'turnos') renderTurnosCatalog();
-      if (tabId === 'ajustes') renderAjustes();
+      if (tabId === 'ajustes') {
+        document.getElementById('setting-base-hours').value = state.settings.baseHours;
+      }
     }
 
     // -----------------------------------------
-    // RENDER: CALENDAR
+    // RENDER: CALENDARIO (ALWAYS VISIBLE)
     // -----------------------------------------
     function renderCalendar() {
-      const label = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
-      document.getElementById('current-month-label').textContent = label;
-
       const stats = computeMonthStats(viewYear, viewMonth);
+
+      document.getElementById('current-month-label').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
       document.getElementById('month-quick-stat').textContent = `${fmtHours(stats.totalHours)} trabajadas · ${fmtHours(stats.extraHours)} extra`;
+
       document.getElementById('mini-kpi-total').textContent = fmtHours(stats.totalHours);
-      document.getElementById('mini-kpi-extra').textContent = fmtHours(stats.extraHours);
+      const extraEl = document.getElementById('mini-kpi-extra');
+      extraEl.textContent = fmtHours(stats.extraHours);
+      extraEl.className = 'text-lg sm:text-xl font-extrabold mt-0.5 ' + (stats.extraHours > 0 ? 'text-rose-600' : 'text-slate-900');
       document.getElementById('mini-kpi-noct').textContent = fmtHours(stats.noctHours);
-      document.getElementById('mini-kpi-fest').textContent = fmtHours(stats.festHours);
-      document.getElementById('mini-kpi-base').textContent = fmtHours(stats.baseHours);
 
       const grid = document.getElementById('calendar-grid');
       grid.innerHTML = '';
 
-      const firstDay = new Date(viewYear, viewMonth, 1).getDay(); // 0=Dom
-      const offset = (firstDay + 6) % 7; // Convert to Mon=0..Sun=6
+      const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay(); // 0=Dom, 1=Lun ... 5=Vie, 6=Sab
+      const leadingEmpty = (firstDayOfWeek + 6) % 7; // Mon=0 ... Fri=4 ... Sun=6
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
-      // Empty cells before day 1
-      for (let i = 0; i < offset; i++) {
+      // Leading empty cells
+      for (let i = 0; i < leadingEmpty; i++) {
         const empty = document.createElement('div');
-        empty.className = 'bg-slate-50/70 min-h-[68px] sm:min-h-[88px]';
+        empty.className = 'bg-slate-50/80 min-h-[62px] sm:min-h-[82px]';
         grid.appendChild(empty);
       }
 
-      // Day cells
+      // Day cells 1..daysInMonth
       for (let d = 1; d <= daysInMonth; d++) {
         const key = toDateKey(viewYear, viewMonth, d);
         const entry = state.assignments[key];
         const shift = entry ? getShiftByCode(entry.code) : null;
-        const festive = isFestiveKey(key);
+        const wknd = isWeekend(viewYear, viewMonth, d);
         const manualFest = state.manualFestives.includes(key);
+        const festive = wknd || manualFest;
 
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = `relative text-left p-1.5 sm:p-2 min-h-[68px] sm:min-h-[88px] flex flex-col justify-between transition active:scale-[0.98] ${
-          festive ? 'bg-amber-50/60 hover:bg-amber-50' : 'bg-white hover:bg-slate-50'
-        }`;
+        cell.className = 'p-1.5 sm:p-2 min-h-[62px] sm:min-h-[82px] flex flex-col justify-between text-left transition active:scale-[0.97] ' +
+          (festive ? 'bg-amber-50/70 hover:bg-amber-50' : 'bg-white hover:bg-slate-50');
 
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between w-full';
-        const dayNum = document.createElement('span');
-        dayNum.className = `text-xs sm:text-sm font-bold ${festive ? 'text-rose-600' : 'text-slate-700'}`;
-        dayNum.textContent = d;
-        topRow.appendChild(dayNum);
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between w-full';
+        const num = document.createElement('span');
+        num.className = 'text-xs sm:text-sm font-bold leading-none ' + (festive ? 'text-rose-600' : 'text-slate-700');
+        num.textContent = d;
+        top.appendChild(num);
 
         if (manualFest) {
           const dot = document.createElement('span');
-          dot.title = 'Festivo manual';
           dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-          topRow.appendChild(dot);
+          dot.title = 'Festivo manual';
+          top.appendChild(dot);
         }
-
-        cell.appendChild(topRow);
+        cell.appendChild(top);
 
         if (shift) {
-          const badge = document.createElement('div');
-          badge.className = 'mt-1 w-full rounded-lg px-1 py-1 sm:py-1.5 text-center border border-black/10 shadow-[0_1px_1px_rgba(0,0,0,0.04)]';
-          badge.style.backgroundColor = shift.color;
           const hours = getEntryHours(entry, shift);
-          badge.innerHTML = `
-            <div class="text-[11px] sm:text-xs font-extrabold text-slate-900 leading-none">${shift.code}</div>
-            <div class="text-[9px] sm:text-[10px] font-semibold text-slate-800/80 mt-0.5 leading-none">${fmtHours(hours)}</div>
-          `;
+          const badge = document.createElement('div');
+          badge.className = 'mt-1 w-full rounded-lg px-1 py-1 text-center border border-black/5';
+          badge.style.backgroundColor = shift.bg;
+          badge.style.color = shift.text;
+          badge.innerHTML = `<div class="text-[11px] sm:text-xs font-extrabold leading-none">${shift.code}</div><div class="text-[9px] font-semibold opacity-80 mt-0.5 leading-none">${fmtHours(hours)}</div>`;
           cell.appendChild(badge);
         } else {
-          const spacer = document.createElement('div');
-          spacer.className = 'h-6';
-          cell.appendChild(spacer);
+          const sp = document.createElement('div');
+          sp.className = 'h-6';
+          cell.appendChild(sp);
         }
 
         cell.addEventListener('click', () => openDayModal(key));
         grid.appendChild(cell);
       }
 
-      // Dynamic legend for active month
-      // Dynamic legend for active month (respects user priority order)
+      // Dynamic active legend
       const legendEl = document.getElementById('month-active-legend');
       legendEl.innerHTML = '';
-      if (stats.usedCodes.length === 0) {
-        legendEl.innerHTML = '<span class="text-xs text-slate-400">Aún no hay turnos asignados en este mes.</span>';
+      if (stats.orderedUsedShifts.length === 0) {
+        legendEl.innerHTML = '<span class="text-xs text-slate-400">Pulsa cualquier día del calendario para asignar un turno.</span>';
       } else {
-        const orderedUsed = state.shifts.filter(s => stats.usedCodes.includes(s.code));
-        orderedUsed.forEach(s => {
+        stats.orderedUsedShifts.forEach(s => {
           const item = document.createElement('div');
-          item.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 text-xs';
-          item.innerHTML = `
-            <span class="px-1.5 py-0.5 rounded-md font-extrabold text-slate-900 border border-black/10" style="background:${s.color}">${s.code}</span>
-            <span class="font-medium text-slate-700">${s.name}</span>
-          `;
+          item.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 text-xs';
+          item.innerHTML = `<span class="px-1.5 py-0.5 rounded-md font-extrabold border border-black/5" style="background:${s.bg};color:${s.text}">${s.code}</span><span class="font-medium text-slate-700">${s.name}</span>`;
           legendEl.appendChild(item);
         });
       }
     }
 
     // -----------------------------------------
-    // RENDER: CATALOGO DE TURNOS (WITH ORDERING)
+    // RENDER: RESUMEN
+    // -----------------------------------------
+    function renderResumen() {
+      const stats = computeMonthStats(viewYear, viewMonth);
+      document.getElementById('resumen-month-subtitle').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+      document.getElementById('kpi-total').textContent = fmtHours(stats.totalHours);
+      document.getElementById('kpi-days-worked').textContent = `${stats.daysWorked} días asignados`;
+      document.getElementById('kpi-base').textContent = fmtHours(stats.baseHours);
+
+      const diff = stats.baseHours - stats.totalHours;
+      document.getElementById('kpi-base-diff').textContent = diff > 0
+        ? `Faltan ${fmtHours(diff)} para base`
+        : 'Base mensual completada';
+
+      document.getElementById('kpi-extra').textContent = fmtHours(stats.extraHours);
+      document.getElementById('kpi-noct').textContent = fmtHours(stats.noctHours);
+      document.getElementById('kpi-fest').textContent = fmtHours(stats.festHours);
+      document.getElementById('kpi-fest-days').textContent = `${stats.festDays} días festivos trabajados (Sáb/Dom + manuales)`;
+
+      const pct = stats.baseHours > 0 ? Math.min(100, Math.round((stats.totalHours / stats.baseHours) * 100)) : 0;
+      document.getElementById('base-progress-pct').textContent = `${pct}%`;
+      document.getElementById('base-progress-bar').style.width = `${pct}%`;
+      document.getElementById('base-progress-caption').textContent = `${fmtHours(stats.totalHours)} de ${fmtHours(stats.baseHours)} completadas.`;
+
+      const list = document.getElementById('shift-breakdown-list');
+      list.innerHTML = '';
+      if (stats.orderedUsedShifts.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400">No hay turnos asignados en este mes.</p>';
+        return;
+      }
+
+      stats.orderedUsedShifts.forEach(s => {
+        const b = stats.breakdown[s.code];
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-1 rounded-lg text-xs font-extrabold border border-black/5 shrink-0" style="background:${s.bg};color:${s.text}">${s.code}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800 truncate">${s.name}</div>
+              <div class="text-[11px] text-slate-500">${b.count} ${b.count === 1 ? 'día' : 'días'}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-extrabold text-slate-900">${fmtHours(b.hours)}</div>
+            <div class="text-[10px] text-slate-500">${b.noct > 0 ? fmtHours(b.noct) + ' noct' : '0h noct'}</div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // -----------------------------------------
+    // RENDER: TURNOS & PRIORITY ORDERING
     // -----------------------------------------
     function moveShift(index, direction) {
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= state.shifts.length) return;
-      const temp = state.shifts[index];
-      state.shifts[index] = state.shifts[targetIndex];
-      state.shifts[targetIndex] = temp;
+      const target = index + direction;
+      if (target < 0 || target >= state.shifts.length) return;
+      const tmp = state.shifts[index];
+      state.shifts[index] = state.shifts[target];
+      state.shifts[target] = tmp;
       saveState();
       renderTurnosCatalog();
       renderCalendar();
     }
 
     function renderTurnosCatalog() {
-      const grid = document.getElementById('shifts-catalog-grid');
-      grid.innerHTML = '';
+      const list = document.getElementById('shifts-catalog-list');
+      list.innerHTML = '';
 
       state.shifts.forEach((s, idx) => {
         const isFirst = idx === 0;
         const isLast = idx === state.shifts.length - 1;
+        const sched = (s.start && s.end) ? `${s.start}–${s.end}` : 'Sin horario fijo';
+
         const card = document.createElement('div');
-        card.className = 'bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3';
-        const sched = (s.start && s.end) ? `${s.start} – ${s.end}` : 'Sin horario fijo';
+        card.className = 'bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2.5';
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-[11px] font-bold text-slate-400 w-4 text-center shrink-0">${idx + 1}</span>
-              <span class="px-2.5 py-1.5 rounded-xl font-extrabold text-sm text-slate-900 border border-black/10 shrink-0" style="background:${s.color}">${s.code}</span>
-              <div class="min-w-0">
-                <h4 class="font-bold text-slate-900 text-sm truncate">${s.name}</h4>
-                <p class="text-xs text-slate-500">${sched}</p>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1 shrink-0">
-              <button type="button" data-move-up="${idx}" ${isFirst ? 'disabled' : ''} title="Subir prioridad" class="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-slate-600 text-xs font-bold transition">▲</button>
-              <button type="button" data-move-down="${idx}" ${isLast ? 'disabled' : ''} title="Bajar prioridad" class="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-slate-600 text-xs font-bold transition">▼</button>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xs font-bold text-slate-400 w-5 text-center shrink-0">${idx + 1}</span>
+            <span class="w-12 py-1.5 rounded-xl text-center font-extrabold text-xs border border-black/5 shrink-0" style="background:${s.bg};color:${s.text}">${s.code}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate">${s.name}</div>
+              <div class="text-[11px] text-slate-500">${sched} · <strong>${s.variableHours ? 'Editable' : fmtHours(s.hours)}</strong> · Noct: ${fmtHours(s.noct)}</div>
             </div>
           </div>
-          <div class="flex items-center justify-between text-xs border-t border-slate-100 pt-2.5">
-            <div class="flex gap-3 text-slate-600">
-              <span><strong>${s.variableHours ? 'Variable' : fmtHours(s.hours)}</strong></span>
-              <span>Noct: <strong>${fmtHours(s.noct)}</strong></span>
-            </div>
-            <button data-edit-code="${s.code}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">
-              Editar
-            </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-up="${idx}" ${isFirst ? 'disabled' : ''} title="Subir" class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center text-slate-700 text-xs font-bold">▲</button>
+            <button type="button" data-down="${idx}" ${isLast ? 'disabled' : ''} title="Bajar" class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center text-slate-700 text-xs font-bold">▼</button>
+            <button type="button" data-edit="${s.code}" class="px-2.5 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Editar</button>
           </div>
         `;
-        card.querySelector('[data-move-up]').addEventListener('click', () => moveShift(idx, -1));
-        card.querySelector('[data-move-down]').addEventListener('click', () => moveShift(idx, 1));
-        card.querySelector('[data-edit-code]').addEventListener('click', () => openShiftModal(s.code));
-        grid.appendChild(card);
+
+        card.querySelector('[data-up]').addEventListener('click', () => moveShift(idx, -1));
+        card.querySelector('[data-down]').addEventListener('click', () => moveShift(idx, 1));
+        card.querySelector('[data-edit]').addEventListener('click', () => openShiftModal(s.code));
+        list.appendChild(card);
       });
     }
 
     // -----------------------------------------
-    // RENDER: AJUSTES
-    // -----------------------------------------
-    function renderAjustes() {
-      document.getElementById('setting-base-hours').value = state.settings.baseHours;
-
-      const list = document.getElementById('manual-festives-list');
-      list.innerHTML = '';
-      if (state.manualFestives.length === 0) {
-        list.innerHTML = '<span class="text-xs text-slate-400">No hay festivos manuales añadidos.</span>';
-      } else {
-        [...state.manualFestives].sort().forEach(dk => {
-          const pill = document.createElement('span');
-          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold';
-          pill.innerHTML = `${dk} <button type="button" class="hover:text-rose-600 font-bold" aria-label="Quitar">&times;</button>`;
-          pill.querySelector('button').addEventListener('click', () => {
-            state.manualFestives = state.manualFestives.filter(x => x !== dk);
-            saveState();
-            renderAjustes();
-            renderCalendar();
-            showToast('Festivo manual eliminado');
-          });
-          list.appendChild(pill);
-        });
-      }
-    }
-
-    // -----------------------------------------
-    // DAY MODAL LOGIC
+    // DAY MODAL
     // -----------------------------------------
     function openDayModal(dateKey) {
       selectedDateKey = dateKey;
-      const [y, m, d] = dateKey.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      const formatted = dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-      document.getElementById('day-modal-title').textContent = formatted;
+      const parts = dateKey.split('-').map(Number);
+      const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+      document.getElementById('day-modal-title').textContent =
+        dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
       const existing = state.assignments[dateKey] || {};
       selectedShiftCodeInModal = existing.code || null;
 
-      document.getElementById('day-note-input').value = existing.note || '';
       const festToggle = document.getElementById('day-festive-toggle');
-      const wknd = isWeekend(y, m - 1, d);
+      const wknd = isWeekend(parts[0], parts[1] - 1, parts[2]);
       festToggle.checked = state.manualFestives.includes(dateKey);
       document.getElementById('day-festive-hint').textContent = wknd
-        ? 'Este día ya es festivo automáticamente (fin de semana)'
+        ? 'Ya es festivo automáticamente (fin de semana)'
         : 'Marca si este día cuenta como festivo';
 
       renderDayModalShiftButtons();
@@ -1052,14 +970,11 @@
         const active = selectedShiftCodeInModal === s.code;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-2 rounded-xl border text-center transition active:scale-95 ${
-          active ? 'ring-2 ring-blue-600 border-blue-600 shadow-sm' : 'border-black/10 hover:brightness-95'
-        }`;
-        btn.style.backgroundColor = s.color;
-        btn.innerHTML = `
-          <div class="text-xs font-extrabold text-slate-900">${s.code}</div>
-          <div class="text-[10px] font-medium text-slate-800/80">${s.variableHours ? 'Var.' : fmtHours(s.hours)}</div>
-        `;
+        btn.className = 'p-2 rounded-xl border text-center transition active:scale-95 ' +
+          (active ? 'ring-2 ring-blue-600 border-blue-600 shadow-sm' : 'border-black/5');
+        btn.style.backgroundColor = s.bg;
+        btn.style.color = s.text;
+        btn.innerHTML = `<div class="text-xs font-extrabold">${s.code}</div><div class="text-[9px] font-semibold opacity-80">${s.variableHours ? 'Edit.' : fmtHours(s.hours)}</div>`;
         btn.addEventListener('click', () => {
           selectedShiftCodeInModal = s.code;
           renderDayModalShiftButtons();
@@ -1069,15 +984,13 @@
       });
     }
 
-    function syncCustomHoursVisibility(initialVal) {
+    function syncCustomHoursVisibility(val) {
       const wrap = document.getElementById('day-custom-hours-wrap');
       const input = document.getElementById('day-custom-hours');
       const shift = getShiftByCode(selectedShiftCodeInModal);
       if (shift && shift.variableHours) {
         wrap.classList.remove('hidden');
-        if (initialVal !== undefined && initialVal !== null) {
-          input.value = initialVal;
-        }
+        if (val !== undefined && val !== null) input.value = val;
       } else {
         wrap.classList.add('hidden');
         input.value = '';
@@ -1092,44 +1005,45 @@
     }
 
     // -----------------------------------------
-    // SHIFT CREATE / EDIT MODAL LOGIC
+    // SHIFT MODAL
     // -----------------------------------------
     function updateShiftPreview() {
       const code = (document.getElementById('sf-code').value || 'XX').toUpperCase();
-      const name = document.getElementById('sf-name').value || 'Nuevo turno';
-      const color = document.getElementById('sf-color').value || '#fde047';
+      const bg = document.getElementById('sf-bg').value || '#fef08a';
+      const text = document.getElementById('sf-text').value || '#854d0e';
       const badge = document.getElementById('sf-preview-badge');
-      badge.textContent = `${code} · ${name}`;
-      badge.style.backgroundColor = color;
+      badge.textContent = code;
+      badge.style.backgroundColor = bg;
+      badge.style.color = text;
     }
 
-    function openShiftModal(editCode = null) {
-      editingShiftOriginalCode = editCode;
-      const isEdit = Boolean(editCode);
-      document.getElementById('shift-modal-title').textContent = isEdit ? `Editar turno ${editCode}` : 'Nuevo turno personalizado';
+    function openShiftModal(editCode) {
+      editingShiftOriginalCode = editCode || null;
+      const isEdit = Boolean(editingShiftOriginalCode);
+      document.getElementById('shift-modal-title').textContent = isEdit ? `Editar turno ${editCode}` : 'Nuevo turno';
       document.getElementById('delete-shift-btn').classList.toggle('hidden', !isEdit);
 
       if (isEdit) {
         const s = getShiftByCode(editCode);
         document.getElementById('sf-code').value = s.code;
         document.getElementById('sf-name').value = s.name;
-        document.getElementById('sf-color').value = s.color;
+        document.getElementById('sf-bg').value = s.bg;
+        document.getElementById('sf-text').value = s.text;
         document.getElementById('sf-start').value = s.start || '';
         document.getElementById('sf-end').value = s.end || '';
         document.getElementById('sf-hours').value = s.hours;
         document.getElementById('sf-noct').value = s.noct;
-        document.getElementById('sf-auto-noct').checked = Boolean(s.autoNoct);
-        document.getElementById('sf-variable-hours').checked = Boolean(s.variableHours);
+        document.getElementById('sf-variable').checked = Boolean(s.variableHours);
       } else {
         document.getElementById('sf-code').value = '';
         document.getElementById('sf-name').value = '';
-        document.getElementById('sf-color').value = '#bae6fd';
+        document.getElementById('sf-bg').value = '#fef08a';
+        document.getElementById('sf-text').value = '#854d0e';
         document.getElementById('sf-start').value = '';
         document.getElementById('sf-end').value = '';
         document.getElementById('sf-hours').value = '8';
         document.getElementById('sf-noct').value = '0';
-        document.getElementById('sf-auto-noct').checked = true;
-        document.getElementById('sf-variable-hours').checked = false;
+        document.getElementById('sf-variable').checked = false;
       }
 
       updateShiftPreview();
@@ -1146,22 +1060,23 @@
     }
 
     // -----------------------------------------
-    // EXPORT / SHARE MODAL (PDF & WHATSAPP)
+    // EXPORT / SHARE (PDF & CANVAS PNG)
     // -----------------------------------------
     function openExportModal() {
       const stats = computeMonthStats(viewYear, viewMonth);
       document.getElementById('export-month-title').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
-      document.getElementById('export-month-summary').textContent = `${fmtHours(stats.totalHours)} totales · ${fmtHours(stats.noctHours)} noct · ${fmtHours(stats.festHours)} fest`;
+      document.getElementById('export-month-summary').textContent =
+        `${fmtHours(stats.totalHours)} totales · ${fmtHours(stats.noctHours)} noct · ${fmtHours(stats.festHours)} fest`;
 
       const grid = document.getElementById('export-calendar-grid');
       grid.innerHTML = '';
       const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-      const offset = (firstDay + 6) % 7;
+      const leadingEmpty = (firstDay + 6) % 7;
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
-      for (let i = 0; i < offset; i++) {
+      for (let i = 0; i < leadingEmpty; i++) {
         const empty = document.createElement('div');
-        empty.className = 'min-h-[48px] bg-slate-50/60 rounded-lg border border-dashed border-slate-200/70';
+        empty.className = 'min-h-[48px] bg-slate-50 rounded-lg border border-dashed border-slate-200';
         grid.appendChild(empty);
       }
 
@@ -1169,38 +1084,35 @@
         const key = toDateKey(viewYear, viewMonth, d);
         const entry = state.assignments[key];
         const shift = entry ? getShiftByCode(entry.code) : null;
-        const festive = isFestiveKey(key);
+        const fest = isFestiveKey(key);
 
         const cell = document.createElement('div');
-        cell.className = `min-h-[48px] rounded-lg border p-1 flex flex-col justify-between ${
-          festive ? 'bg-amber-50/80 border-amber-200' : 'bg-white border-slate-200'
-        }`;
-        cell.innerHTML = `<span class="text-[10px] font-bold ${festive ? 'text-rose-600' : 'text-slate-600'} leading-none">${d}</span>`;
+        cell.className = 'min-h-[48px] rounded-lg border p-1 flex flex-col justify-between ' +
+          (fest ? 'bg-amber-50 border-amber-200' : 'bg-white border-slate-200');
+        cell.innerHTML = `<span class="text-[10px] font-bold ${fest ? 'text-rose-600' : 'text-slate-600'} leading-none">${d}</span>`;
 
         if (shift) {
           const badge = document.createElement('div');
-          badge.className = 'mt-1 rounded-md py-1 text-center text-[11px] font-extrabold text-slate-900 border border-black/10 leading-none';
-          badge.style.backgroundColor = shift.color;
+          badge.className = 'mt-1 rounded py-1 text-center text-[11px] font-extrabold leading-none border border-black/5';
+          badge.style.backgroundColor = shift.bg;
+          badge.style.color = shift.text;
           badge.textContent = shift.code;
           cell.appendChild(badge);
         }
         grid.appendChild(cell);
       }
 
-      // Dynamic legend: ONLY shifts actually used this month
-      // Dynamic legend: ONLY shifts actually used this month (ordered by priority)
       const legend = document.getElementById('export-dynamic-legend');
       legend.innerHTML = '';
-      if (stats.usedCodes.length === 0) {
+      if (stats.orderedUsedShifts.length === 0) {
         legend.innerHTML = '<p class="text-xs text-slate-400">Sin turnos asignados este mes.</p>';
       } else {
-        const orderedUsed = state.shifts.filter(s => stats.usedCodes.includes(s.code));
-        orderedUsed.forEach(s => {
+        stats.orderedUsedShifts.forEach(s => {
           const sched = (s.start && s.end) ? `${s.start}–${s.end}` : (s.variableHours ? 'Horas variables' : `${fmtHours(s.hours)} fijas`);
           const item = document.createElement('div');
-          item.className = 'flex items-center gap-2.5 bg-white border border-slate-200/80 rounded-lg p-2';
+          item.className = 'flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-2';
           item.innerHTML = `
-            <span class="px-2 py-1 rounded-md text-xs font-extrabold text-slate-900 border border-black/10 shrink-0" style="background:${s.color}">${s.code}</span>
+            <span class="px-2 py-1 rounded text-xs font-extrabold border border-black/5 shrink-0" style="background:${s.bg};color:${s.text}">${s.code}</span>
             <div class="min-w-0 leading-tight">
               <div class="text-xs font-bold text-slate-800 truncate">${s.name}</div>
               <div class="text-[10px] text-slate-500">${sched}</div>
@@ -1221,80 +1133,200 @@
       modal.classList.remove('flex');
     }
 
-    async function shareAsImage() {
-      const btn = document.getElementById('share-whatsapp-btn');
-      const originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.textContent = 'Generando...';
-      try {
-        const target = document.getElementById('export-capture-area');
-        const canvas = await html2canvas(target, {
-          scale: 2,
-          backgroundColor: '#ffffff',
-          useCORS: true
-        });
-        const fileName = `cuadrante-${MONTH_NAMES[viewMonth].toLowerCase()}-${viewYear}.png`;
+    // Native HTML5 Canvas renderer for crisp WhatsApp PNG (no external dependencies)
+    function shareCanvasImage() {
+      const stats = computeMonthStats(viewYear, viewMonth);
+      const canvas = document.createElement('canvas');
+      const W = 1200;
+      const H = 760;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
 
-        canvas.toBlob(async (blob) => {
-          if (!blob) return;
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                title: `Cuadrante ${MONTH_NAMES[viewMonth]} ${viewYear}`,
-                files: [file]
-              });
-              showToast('Compartido correctamente');
-            } catch (err) {
-              if (err.name !== 'AbortError') showToast('No se pudo compartir', 'error');
-            }
-          } else {
-            // Download fallback for desktop browsers
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = URL.createObjectURL(blob);
-            link.click();
-            URL.revokeObjectURL(link.href);
-            showToast('Imagen descargada para enviar por WhatsApp');
-          }
-        }, 'image/png');
-      } catch (e) {
-        showToast('Error al generar la imagen', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+      // White background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.fillText(`${MONTH_NAMES[viewMonth]} ${viewYear}`, 40, 62);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText(
+        `${fmtHours(stats.totalHours)} totales · ${fmtHours(stats.extraHours)} extra · ${fmtHours(stats.noctHours)} noct`,
+        40, 94
+      );
+
+      // Grid area
+      const gridX = 40;
+      const gridY = 125;
+      const gridW = 800;
+      const colW = gridW / 7;
+      const rowH = 92;
+
+      const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      weekdays.forEach((wd, i) => {
+        ctx.fillStyle = i >= 5 ? '#e11d48' : '#475569';
+        ctx.fillText(wd, gridX + i * colW + colW / 2, gridY + 20);
+      });
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const leadingEmpty = (firstDay + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const startY = gridY + 34;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const idx = leadingEmpty + d - 1;
+        const col = idx % 7;
+        const row = Math.floor(idx / 7);
+        const cx = gridX + col * colW + 4;
+        const cy = startY + row * rowH + 4;
+        const cw = colW - 8;
+        const ch = rowH - 8;
+
+        const key = toDateKey(viewYear, viewMonth, d);
+        const fest = isFestiveKey(key);
+        const entry = state.assignments[key];
+        const shift = entry ? getShiftByCode(entry.code) : null;
+
+        // Cell box
+        ctx.fillStyle = fest ? '#fffbeb' : '#ffffff';
+        ctx.strokeStyle = fest ? '#fde68a' : '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, cw, ch, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Day number
+        ctx.textAlign = 'left';
+        ctx.fillStyle = fest ? '#e11d48' : '#334155';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText(String(d), cx + 10, cy + 24);
+
+        // Shift badge
+        if (shift) {
+          ctx.fillStyle = shift.bg;
+          ctx.beginPath();
+          ctx.roundRect(cx + 8, cy + 34, cw - 16, 38, 8);
+          ctx.fill();
+
+          ctx.fillStyle = shift.text;
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 18px Inter, sans-serif';
+          ctx.fillText(shift.code, cx + cw / 2, cy + 59);
+        }
       }
+
+      // Legend sidebar
+      const legX = 870;
+      const legY = 125;
+      const legW = 290;
+      const legH = 590;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(legX, legY, legW, legH, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 15px Inter, sans-serif';
+      ctx.fillText('LEYENDA DEL MES', legX + 20, legY + 36);
+
+      let ly = legY + 62;
+      if (stats.orderedUsedShifts.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 14px Inter, sans-serif';
+        ctx.fillText('Sin turnos asignados', legX + 20, ly + 20);
+      } else {
+        stats.orderedUsedShifts.slice(0, 12).forEach(s => {
+          ctx.fillStyle = s.bg;
+          ctx.beginPath();
+          ctx.roundRect(legX + 20, ly, 56, 32, 8);
+          ctx.fill();
+
+          ctx.fillStyle = s.text;
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 15px Inter, sans-serif';
+          ctx.fillText(s.code, legX + 48, ly + 22);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(s.name, legX + 86, ly + 15);
+
+          const sched = (s.start && s.end) ? `${s.start}–${s.end}` : (s.variableHours ? 'Editable' : fmtHours(s.hours));
+          ctx.fillStyle = '#64748b';
+          ctx.font = '500 12px Inter, sans-serif';
+          ctx.fillText(sched, legX + 86, ly + 31);
+
+          ly += 42;
+        });
+      }
+
+      const fileName = `cuadrante-${MONTH_NAMES[viewMonth].toLowerCase()}-${viewYear}.png`;
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: `Cuadrante ${MONTH_NAMES[viewMonth]} ${viewYear}`,
+              files: [file]
+            });
+            showToast('Imagen compartida');
+          } catch (err) {
+            if (err.name !== 'AbortError') showToast('No se pudo compartir', 'error');
+          }
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Imagen PNG descargada');
+        }
+      }, 'image/png');
     }
 
     // -----------------------------------------
-    // EVENT LISTENERS
+    // INIT & EVENT LISTENERS
     // -----------------------------------------
-    document.addEventListener('DOMContentLoaded', () => {
+    function init() {
       loadState();
       renderCalendar();
 
-      // Tabs
       document.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Month Navigation
       document.getElementById('prev-month-btn').addEventListener('click', () => {
         viewMonth--;
         if (viewMonth < 0) { viewMonth = 11; viewYear--; }
         renderCalendar();
       });
+
       document.getElementById('next-month-btn').addEventListener('click', () => {
         viewMonth++;
         if (viewMonth > 11) { viewMonth = 0; viewYear++; }
         renderCalendar();
       });
+
       document.getElementById('go-2027-btn').addEventListener('click', () => {
-        viewYear = 2027; viewMonth = 0;
+        viewYear = 2027;
+        viewMonth = 0;
         renderCalendar();
       });
 
-      // Day Modal
+      // Day modal
       document.getElementById('close-day-modal').addEventListener('click', closeDayModal);
       document.getElementById('save-day-btn').addEventListener('click', () => {
         if (!selectedDateKey) return;
@@ -1307,11 +1339,10 @@
 
         if (selectedShiftCodeInModal) {
           const shift = getShiftByCode(selectedShiftCodeInModal);
-          const customRaw = document.getElementById('day-custom-hours').value;
+          const rawCustom = document.getElementById('day-custom-hours').value;
           state.assignments[selectedDateKey] = {
             code: selectedShiftCodeInModal,
-            customHours: (shift && shift.variableHours && customRaw !== '') ? Number(customRaw) : null,
-            note: document.getElementById('day-note-input').value.trim()
+            customHours: (shift && shift.variableHours && rawCustom !== '') ? Number(rawCustom) : null
           };
         } else {
           delete state.assignments[selectedDateKey];
@@ -1320,7 +1351,7 @@
         saveState();
         closeDayModal();
         renderCalendar();
-        showToast('Día actualizado');
+        showToast('Día guardado');
       });
 
       document.getElementById('clear-day-btn').addEventListener('click', () => {
@@ -1329,28 +1360,14 @@
         saveState();
         closeDayModal();
         renderCalendar();
-        showToast('Turno eliminado del día');
+        showToast('Turno quitado');
       });
 
-      // Shift Modal
+      // Shift modal
       document.getElementById('open-new-shift-btn').addEventListener('click', () => openShiftModal(null));
       document.getElementById('close-shift-modal').addEventListener('click', closeShiftModal);
-
-      ['sf-code', 'sf-name', 'sf-color'].forEach(id => {
+      ['sf-code', 'sf-bg', 'sf-text'].forEach(id => {
         document.getElementById(id).addEventListener('input', updateShiftPreview);
-      });
-
-      ['sf-start', 'sf-end', 'sf-auto-noct'].forEach(id => {
-        document.getElementById(id).addEventListener('change', () => {
-          const start = document.getElementById('sf-start').value;
-          const end = document.getElementById('sf-end').value;
-          const autoNoct = document.getElementById('sf-auto-noct').checked;
-          if (start && end) {
-            const calc = calcShiftFromTimes(start, end);
-            document.getElementById('sf-hours').value = calc.hours;
-            if (autoNoct) document.getElementById('sf-noct').value = calc.noct;
-          }
-        });
       });
 
       document.getElementById('save-shift-btn').addEventListener('click', () => {
@@ -1360,33 +1377,30 @@
           showToast('Código y nombre son obligatorios', 'error');
           return;
         }
-        const existsOther = state.shifts.some(s => s.code === code && s.code !== editingShiftOriginalCode);
-        if (existsOther) {
+        const duplicate = state.shifts.some(s => s.code === code && s.code !== editingShiftOriginalCode);
+        if (duplicate) {
           showToast('Ya existe un turno con ese código', 'error');
           return;
         }
 
         const shiftObj = {
-          code,
-          name,
-          color: document.getElementById('sf-color').value,
+          code: code,
+          name: name,
           start: document.getElementById('sf-start').value,
           end: document.getElementById('sf-end').value,
           hours: Number(document.getElementById('sf-hours').value) || 0,
           noct: Number(document.getElementById('sf-noct').value) || 0,
-          autoNoct: document.getElementById('sf-auto-noct').checked,
-          variableHours: document.getElementById('sf-variable-hours').checked
+          bg: document.getElementById('sf-bg').value,
+          text: document.getElementById('sf-text').value,
+          variableHours: document.getElementById('sf-variable').checked
         };
 
         if (editingShiftOriginalCode) {
           const idx = state.shifts.findIndex(s => s.code === editingShiftOriginalCode);
           if (idx >= 0) state.shifts[idx] = shiftObj;
           if (editingShiftOriginalCode !== code) {
-            // Update references in assignments
-            Object.keys(state.assignments).forEach(dk => {
-              if (state.assignments[dk].code === editingShiftOriginalCode) {
-                state.assignments[dk].code = code;
-              }
+            Object.keys(state.assignments).forEach(k => {
+              if (state.assignments[k].code === editingShiftOriginalCode) state.assignments[k].code = code;
             });
           }
         } else {
@@ -1401,53 +1415,40 @@
       });
 
       document.getElementById('delete-shift-btn').addEventListener('click', () => {
-        const targetCode = editingShiftOriginalCode;
-        if (!targetCode) return;
+        const target = editingShiftOriginalCode;
+        if (!target) return;
         openConfirm(
-          `Eliminar turno ${targetCode}`,
-          `Si eliminas el turno ${targetCode}, se quitará también de los días donde esté asignado.`,
+          `Eliminar turno ${target}`,
+          `Se quitará el turno ${target} del catálogo y de los días asignados.`,
           () => {
-            state.shifts = state.shifts.filter(s => s.code !== targetCode);
-            Object.keys(state.assignments).forEach(dk => {
-              if (state.assignments[dk].code === targetCode) delete state.assignments[dk];
+            state.shifts = state.shifts.filter(s => s.code !== target);
+            Object.keys(state.assignments).forEach(k => {
+              if (state.assignments[k].code === target) delete state.assignments[k];
             });
             saveState();
             closeShiftModal();
             renderTurnosCatalog();
             renderCalendar();
-            showToast(`Turno ${targetCode} eliminado`);
+            showToast(`Turno ${target} eliminado`);
           }
         );
       });
 
-      // Export Modal
+      // Export modal
       document.getElementById('open-export-btn').addEventListener('click', openExportModal);
       document.getElementById('close-export-modal').addEventListener('click', closeExportModal);
       document.getElementById('print-pdf-btn').addEventListener('click', () => window.print());
-      document.getElementById('share-whatsapp-btn').addEventListener('click', shareAsImage);
+      document.getElementById('share-img-btn').addEventListener('click', shareCanvasImage);
 
-      // Ajustes
+      // Settings
       document.getElementById('save-settings-btn').addEventListener('click', () => {
         const val = Number(document.getElementById('setting-base-hours').value);
         if (val > 0) {
           state.settings.baseHours = val;
           saveState();
           renderCalendar();
-          showToast('Horas base actualizadas');
+          showToast('Horas base guardadas');
         }
-      });
-
-      document.getElementById('add-festive-btn').addEventListener('click', () => {
-        const dk = document.getElementById('manual-festive-input').value;
-        if (!dk) return;
-        if (!state.manualFestives.includes(dk)) {
-          state.manualFestives.push(dk);
-          saveState();
-          renderAjustes();
-          renderCalendar();
-          showToast('Festivo manual añadido');
-        }
-        document.getElementById('manual-festive-input').value = '';
       });
 
       document.getElementById('export-json-btn').addEventListener('click', () => {
@@ -1455,10 +1456,10 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `backup-turnos-${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `cuadrante-backup-${new Date().toISOString().slice(0,10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Copia de seguridad descargada');
+        showToast('JSON exportado');
       });
 
       document.getElementById('import-json-input').addEventListener('change', (e) => {
@@ -1468,10 +1469,10 @@
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(ev.target.result);
-            if (!parsed || !Array.isArray(parsed.shifts)) throw new Error('Formato inválido');
+            if (!parsed || !Array.isArray(parsed.shifts)) throw new Error('inválido');
             openConfirm(
-              'Importar copia de seguridad',
-              'Esto reemplazará tus turnos y calendario actuales por los del archivo JSON.',
+              'Importar backup JSON',
+              'Se reemplazarán tus turnos y calendario actuales por los del archivo.',
               () => {
                 state = {
                   shifts: parsed.shifts,
@@ -1481,12 +1482,12 @@
                 };
                 saveState();
                 renderCalendar();
-                renderAjustes();
-                showToast('Backup importado correctamente');
+                renderTurnosCatalog();
+                showToast('Backup importado');
               }
             );
           } catch (err) {
-            showToast('Archivo JSON no válido', 'error');
+            showToast('Archivo JSON inválido', 'error');
           }
           e.target.value = '';
         };
@@ -1495,30 +1496,36 @@
 
       document.getElementById('reset-all-btn').addEventListener('click', () => {
         openConfirm(
-          'Restablecer toda la aplicación',
-          'Se borrarán todos los turnos asignados y se restaurará el catálogo original. ¿Deseas continuar?',
+          'Restablecer aplicación',
+          'Se borrarán todos los turnos asignados y se restaurará el catálogo original.',
           () => {
             state = {
-              shifts: structuredClone(DEFAULT_SHIFTS),
+              shifts: cloneDefaults(),
               assignments: {},
               manualFestives: [],
               settings: { baseHours: 162 }
             };
             saveState();
             renderCalendar();
-            renderAjustes();
+            renderTurnosCatalog();
             showToast('Aplicación restablecida');
           }
         );
       });
 
-      // Confirm modal buttons
+      // Confirm modal
       document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
       document.getElementById('confirm-ok-btn').addEventListener('click', () => {
         if (typeof confirmCallback === 'function') confirmCallback();
         closeConfirm();
       });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
   </script>
 </body>
 </html>
