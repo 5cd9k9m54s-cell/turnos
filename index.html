@@ -75,7 +75,9 @@
     .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
     .field label{font-size:12px;font-weight:700;color:var(--muted)}
     input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;width:100%}
+    input[type="checkbox"]{width:auto}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .check-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--muted)}
 
     .picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
     .pick-btn{
@@ -196,12 +198,16 @@
         <h2>Nuevo turno</h2>
         <div class="grid-2">
           <div class="field"><label>Código</label><input id="newCode" placeholder="Ej. GUARDIA" /></div>
-          <div class="field"><label>Horas fijas</label><input id="newHours" type="number" step="0.01" placeholder="Ej. 8" /></div>
-          <div class="field"><label>Inicio</label><input id="newStart" type="time" value="08:00" /></div>
-          <div class="field"><label>Fin</label><input id="newEnd" type="time" value="16:00" /></div>
-          <div class="field"><label>Nocturnas (h)</label><input id="newNight" type="number" step="0.25" value="0" /></div>
+          <div class="field"><label>Horas totales</label><input id="newHours" type="number" step="0.01" placeholder="Ej. 8" /></div>
+          <div class="field"><label>Inicio</label><input id="newStart" type="time" value="08:00" onchange="onNewRangeChange()" /></div>
+          <div class="field"><label>Fin</label><input id="newEnd" type="time" value="16:00" onchange="onNewRangeChange()" /></div>
+          <div class="field"><label>Nocturnas (h)</label><input id="newNight" type="number" step="0.01" value="0" /></div>
           <div class="field"><label>Color</label><input id="newColor" type="color" value="#7c3aed" /></div>
         </div>
+        <label class="check-row">
+          <input id="newAutoCalc" type="checkbox" checked onchange="onNewRangeChange()" />
+          Calcular horas totales y nocturnas (22:00–06:00) automáticamente al cambiar la franja
+        </label>
         <button class="primary" onclick="addShift()">Añadir turno</button>
       </div>
     </section>
@@ -304,12 +310,16 @@
       </div>
       <div class="grid-2">
         <div class="field"><label>Código</label><input id="editCode" /></div>
-        <div class="field"><label>Horas</label><input id="editHours" type="number" step="0.01" /></div>
-        <div class="field"><label>Inicio</label><input id="editStart" type="time" /></div>
-        <div class="field"><label>Fin</label><input id="editEnd" type="time" /></div>
-        <div class="field"><label>Nocturnas (h)</label><input id="editNight" type="number" step="0.25" /></div>
+        <div class="field"><label>Horas totales</label><input id="editHours" type="number" step="0.01" /></div>
+        <div class="field"><label>Inicio</label><input id="editStart" type="time" onchange="onEditRangeChange()" /></div>
+        <div class="field"><label>Fin</label><input id="editEnd" type="time" onchange="onEditRangeChange()" /></div>
+        <div class="field"><label>Nocturnas (h)</label><input id="editNight" type="number" step="0.01" /></div>
         <div class="field"><label>Color</label><input id="editColor" type="color" /></div>
       </div>
+      <label class="check-row">
+        <input id="editAutoCalc" type="checkbox" checked onchange="onEditRangeChange()" />
+        Calcular horas totales y nocturnas (22:00–06:00) automáticamente al cambiar la franja
+      </label>
       <button class="primary" style="width:100%" onclick="saveEditedShift()">Guardar cambios</button>
     </div>
   </div>
@@ -348,15 +358,15 @@
       {code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN},
       {code:'D',hours:12,start:'07:00',end:'19:00',night:0,color:'#facc15'},
       {code:'DD',hours:12,start:'07:00',end:'19:00',night:0,color:'#3b82f6'},
-      {code:'E',hours:8,start:'06:00',end:'14:00',night:0,color:'#0d9488'},
-      {code:'EE',hours:8,start:'06:00',end:'14:00',night:0,color:'#0f766e'},
+      {code:'E',hours:8,start:'06:00',end:'14:00',night:0,color:'#22c55e'},
+      {code:'EE',hours:8,start:'06:00',end:'14:00',night:0,color:'#15803d'},
       {code:'M',hours:8,start:'07:00',end:'15:00',night:0,color:'#38bdf8'},
       {code:'MM',hours:8,start:'07:00',end:'15:00',night:0,color:'#0284c7'},
       {code:'T',hours:8,start:'14:00',end:'22:00',night:1,color:'#fb923c'},
       {code:'TT',hours:8,start:'14:00',end:'22:00',night:1,color:'#ea580c'},
       {code:'N',hours:8,start:'22:00',end:'06:00',night:6,color:'#6366f1'},
       {code:'NN',hours:8,start:'22:00',end:'06:00',night:6,color:'#4338ca'},
-      {code:'A',hours:8,start:'08:00',end:'16:00',night:0,color:'#06b6d4'},
+      {code:'A',hours:8,start:'08:00',end:'16:00',night:0,color:'#14b8a6'},
       {code:'B',hours:8,start:'14:30',end:'22:30',night:0.5,color:'#f472b6'},
       {code:'VC',hours:5.22,start:'',end:'',night:0,color:'#a3e635'},
       {code:'TIRO',hours:3,start:'',end:'',night:0,color:'#94a3b8'},
@@ -403,6 +413,64 @@
     function pad(n){return String(n).padStart(2,'0')}
     function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
     function shiftMap(){return Object.fromEntries(state.shifts.map(s=>[s.code,s]))}
+
+    function parseTimeToMinutes(t){
+      if(!t || typeof t !== 'string' || !t.includes(':')) return null;
+      const [h,m] = t.split(':').map(Number);
+      if(Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h*60 + m;
+    }
+
+    function computeHoursFromRange(start, end){
+      const s = parseTimeToMinutes(start);
+      const e = parseTimeToMinutes(end);
+      if(s === null || e === null) return null;
+      let diff = e - s;
+      if(diff <= 0) diff += 24*60;
+      return {
+        hours: Math.round((diff/60)*100)/100,
+        night: computeNightHoursFromRange(start, end)
+      };
+    }
+
+    function computeNightHoursFromRange(start, end){
+      const s = parseTimeToMinutes(start);
+      const e = parseTimeToMinutes(end);
+      if(s === null || e === null) return 0;
+      let endMin = e;
+      if(endMin <= s) endMin += 24*60;
+      const windows = [
+        [0, 6*60],
+        [22*60, 30*60],
+        [46*60, 54*60]
+      ];
+      let nightMin = 0;
+      for(const [ws, we] of windows){
+        const ov = Math.max(0, Math.min(endMin, we) - Math.max(s, ws));
+        nightMin += ov;
+      }
+      return Math.round((nightMin/60)*100)/100;
+    }
+
+    function onNewRangeChange(){
+      if(!document.getElementById('newAutoCalc').checked) return;
+      const start = document.getElementById('newStart').value;
+      const end = document.getElementById('newEnd').value;
+      const res = computeHoursFromRange(start, end);
+      if(!res) return;
+      document.getElementById('newHours').value = res.hours;
+      document.getElementById('newNight').value = res.night;
+    }
+
+    function onEditRangeChange(){
+      if(!document.getElementById('editAutoCalc').checked) return;
+      const start = document.getElementById('editStart').value;
+      const end = document.getElementById('editEnd').value;
+      const res = computeHoursFromRange(start, end);
+      if(!res) return;
+      document.getElementById('editHours').value = res.hours;
+      document.getElementById('editNight').value = res.night;
+    }
 
     function formatSchedule(s){
       if(s.code === 'L') return 'Libre';
@@ -703,6 +771,7 @@
       document.getElementById('editEnd').value = s.end || '';
       document.getElementById('editNight').value = s.night || 0;
       document.getElementById('editColor').value = s.color || '#2563eb';
+      document.getElementById('editAutoCalc').checked = Boolean(s.start && s.end && s.code !== 'L');
       document.getElementById('shiftModal').classList.add('open');
     }
     function closeShiftModal(){document.getElementById('shiftModal').classList.remove('open');}
@@ -916,7 +985,6 @@
         }
       }
 
-      // Leyenda inferior con tramos horarios
       const legY = gridBottom + 44;
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px system-ui';
       ctx.fillText('Leyenda de turnos', 48, legY);
