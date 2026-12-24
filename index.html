@@ -13,14 +13,14 @@
   <style>
     :root{
       --bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
-      --blue:#2563eb;--blue-soft:#eff6ff;--danger:#dc2626;--ok:#16a34a;
+      --blue:#2563eb;--blue-soft:#eff6ff;--danger:#dc2626;--free:#16a34a;
       --radius:16px;--shadow:0 8px 24px rgba(15,23,42,.06);
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{
       margin:0;background:var(--bg);color:var(--ink);
       font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      padding-bottom:104px;
+      padding-bottom:108px;
     }
     .wrap{max-width:720px;margin:0 auto;padding:14px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
@@ -37,6 +37,7 @@
     button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
     button.dark{background:#0f172a;border-color:#0f172a;color:#fff}
     button.ghost{background:var(--blue-soft);border-color:#bfdbfe;color:var(--blue)}
+    button.active-tool{background:#0f172a;border-color:#0f172a;color:#fff}
     button.sm{padding:6px 9px;font-size:12px;border-radius:10px}
     .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
     .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -57,14 +58,14 @@
     .shift-lbl{
       display:inline-block;padding:1px 6px;border-radius:6px;
       font-size:11px;font-weight:900;line-height:1.2;
-      background:rgba(255,255,255,.88);color:#0f172a;width:fit-content;
+      background:rgba(255,255,255,.9);color:#0f172a;width:fit-content;
       box-shadow:0 1px 2px rgba(15,23,42,.08);
     }
     .meta-mini{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;align-items:center}
     .adj-tag{font-size:10px;font-weight:800;background:rgba(254,243,199,.95);color:#92400e;padding:1px 5px;border-radius:6px}
     .note-dot{width:7px;height:7px;border-radius:999px;background:#0f172a;display:inline-block}
     .note-txt{
-      font-size:10px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.82);
+      font-size:10px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.85);
       padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
     }
     .legend{display:flex;gap:8px;flex-wrap:wrap}
@@ -75,6 +76,22 @@
     .field label{font-size:12px;font-weight:700;color:var(--muted)}
     input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;width:100%}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+    /* Selector visual de turnos */
+    .picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+    .pick-btn{
+      padding:8px 6px;border-radius:10px;border:2px solid var(--line);
+      font-size:12px;font-weight:800;text-align:center;background:#fff;
+    }
+    .pick-btn.selected{border-color:#0f172a;box-shadow:0 0 0 2px rgba(15,23,42,.18);transform:scale(1.02)}
+    .brush-bar{
+      display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+      margin-top:8px;padding:8px;border-radius:12px;background:#f1f5f9;border:1px solid var(--line);
+    }
+    .clip-pill{
+      font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;
+      background:#dbeafe;color:#1e40af;
+    }
 
     /* Barra inferior grande con iconos */
     .nav{
@@ -99,7 +116,7 @@
       align-items:flex-end;justify-content:center;z-index:40;padding:12px;
     }
     .modal-bg.open{display:flex}
-    .modal{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:16px}
+    .modal{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:16px}
     .icon-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
     .icon-box{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;background:#f8fafc}
     .icon-box img{width:96px;height:96px;border-radius:22%;display:block;margin:8px auto;box-shadow:0 6px 18px rgba(15,23,42,.16)}
@@ -117,7 +134,7 @@
     <div class="card between">
       <div>
         <h1>Cuadrante de Turnos</h1>
-        <div class="muted">Control horario, turnos dobles, ajustes y avisos</div>
+        <div class="muted">Control horario, turnos dobles, pincel y copiar/pegar</div>
       </div>
       <button class="ghost sm no-print" onclick="exportImage()">Compartir / PNG</button>
     </div>
@@ -138,6 +155,14 @@
           <div class="kpi"><div class="lbl">Extra</div><div id="kpiExtra" class="val" style="color:var(--danger)">0h</div></div>
           <div class="kpi"><div class="lbl">Nocturnas</div><div id="kpiNight" class="val" style="color:var(--blue)">0h</div></div>
         </div>
+
+        <div class="brush-bar no-print">
+          <button id="btnBrush" class="sm" type="button" onclick="toggleBrush()">Pincel: OFF</button>
+          <button id="btnPasteMode" class="sm" type="button" onclick="togglePasteMode()">Pegar al tocar: OFF</button>
+          <span id="clipboardStatus" class="clip-pill">Portapapeles vacío</span>
+        </div>
+        <div id="brushPicker" class="picker-grid no-print" style="display:none;margin-bottom:8px"></div>
+
         <div class="dow">
           <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div class="wknd">Sáb</div><div class="wknd">Dom</div>
         </div>
@@ -165,14 +190,15 @@
     <!-- TAB: TURNOS -->
     <section id="tab-shifts" style="display:none">
       <div class="card">
-        <h2>Catálogo y prioridad (▲ / ▼)</h2>
+        <h2>Catálogo, edición y prioridad (▲ / ▼)</h2>
+        <div class="muted" style="margin-bottom:8px">El color verde queda reservado para <strong>L (Libre)</strong>.</div>
         <div id="shiftsList"></div>
       </div>
       <div class="card">
         <h2>Nuevo turno</h2>
         <div class="grid-2">
           <div class="field"><label>Código</label><input id="newCode" placeholder="Ej. GUARDIA" /></div>
-          <div class="field"><label>Horas fijas (vacío = por tramo)</label><input id="newHours" type="number" step="0.01" placeholder="Ej. 8" /></div>
+          <div class="field"><label>Horas fijas</label><input id="newHours" type="number" step="0.01" placeholder="Ej. 8" /></div>
           <div class="field"><label>Inicio</label><input id="newStart" type="time" value="08:00" /></div>
           <div class="field"><label>Fin</label><input id="newEnd" type="time" value="16:00" /></div>
           <div class="field"><label>Nocturnas (h)</label><input id="newNight" type="number" step="0.25" value="0" /></div>
@@ -219,18 +245,25 @@
   <!-- MODAL DÍA -->
   <div id="dayModal" class="modal-bg" onclick="if(event.target===this)closeModal()">
     <div class="modal">
-      <div class="between" style="margin-bottom:10px">
+      <div class="between" style="margin-bottom:8px">
         <strong id="modalTitle">Día</strong>
-        <button class="sm" onclick="closeModal()">Cerrar</button>
+        <div class="row">
+          <button class="sm" type="button" onclick="copyActiveDay()">Copiar</button>
+          <button class="sm ghost" type="button" onclick="pasteIntoActiveDay()">Pegar</button>
+          <button class="sm" type="button" onclick="closeModal()">Cerrar</button>
+        </div>
       </div>
+
       <div class="field">
-        <label>Turno principal (arriba / completo)</label>
-        <select id="dayShift"></select>
+        <label>Turno 1 (principal / arriba)</label>
+        <div id="picker1" class="picker-grid"></div>
       </div>
+
       <div class="field">
-        <label>Segundo turno — opcional (abajo / mitad inferior)</label>
-        <select id="dayShift2"></select>
+        <label>Turno 2 — opcional (doble / abajo)</label>
+        <div id="picker2" class="picker-grid"></div>
       </div>
+
       <div class="field">
         <label>Ajuste de horas sobre el turno (ej. +1, +0.5, +2, -1)</label>
         <div class="row" style="margin-bottom:6px">
@@ -249,6 +282,25 @@
         <button class="primary" style="flex:1" onclick="saveDay()">Guardar día</button>
         <button onclick="clearDay()">Limpiar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR TURNO -->
+  <div id="shiftModal" class="modal-bg" onclick="if(event.target===this)closeShiftModal()">
+    <div class="modal">
+      <div class="between" style="margin-bottom:10px">
+        <strong id="shiftModalTitle">Editar turno</strong>
+        <button class="sm" type="button" onclick="closeShiftModal()">Cerrar</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Código</label><input id="editCode" /></div>
+        <div class="field"><label>Horas</label><input id="editHours" type="number" step="0.01" /></div>
+        <div class="field"><label>Inicio</label><input id="editStart" type="time" /></div>
+        <div class="field"><label>Fin</label><input id="editEnd" type="time" /></div>
+        <div class="field"><label>Nocturnas (h)</label><input id="editNight" type="number" step="0.25" /></div>
+        <div class="field"><label>Color</label><input id="editColor" type="color" /></div>
+      </div>
+      <button class="primary" style="width:100%" onclick="saveEditedShift()">Guardar cambios</button>
     </div>
   </div>
 
@@ -280,21 +332,22 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'cuadrante_turnos_v2';
+    const STORAGE_KEY = 'cuadrante_turnos_v3';
+    const FREE_GREEN = '#16a34a';
     const DEFAULT_SHIFTS = [
+      {code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN},
       {code:'D',hours:12,start:'07:00',end:'19:00',night:0,color:'#facc15'},
       {code:'DD',hours:12,start:'07:00',end:'19:00',night:0,color:'#3b82f6'},
-      {code:'E',hours:8,start:'06:00',end:'14:00',night:0,color:'#22c55e'},
-      {code:'EE',hours:8,start:'06:00',end:'14:00',night:0,color:'#15803d'},
+      {code:'E',hours:8,start:'06:00',end:'14:00',night:0,color:'#0d9488'},
+      {code:'EE',hours:8,start:'06:00',end:'14:00',night:0,color:'#0f766e'},
       {code:'M',hours:8,start:'07:00',end:'15:00',night:0,color:'#38bdf8'},
       {code:'MM',hours:8,start:'07:00',end:'15:00',night:0,color:'#0284c7'},
       {code:'T',hours:8,start:'14:00',end:'22:00',night:1,color:'#fb923c'},
       {code:'TT',hours:8,start:'14:00',end:'22:00',night:1,color:'#ea580c'},
       {code:'N',hours:8,start:'22:00',end:'06:00',night:6,color:'#6366f1'},
       {code:'NN',hours:8,start:'22:00',end:'06:00',night:6,color:'#4338ca'},
-      {code:'A',hours:8,start:'08:00',end:'16:00',night:0,color:'#14b8a6'},
+      {code:'A',hours:8,start:'08:00',end:'16:00',night:0,color:'#06b6d4'},
       {code:'B',hours:8,start:'14:30',end:'22:30',night:0.5,color:'#f472b6'},
-      {code:'L',hours:0,start:'',end:'',night:0,color:'#22c55e'},
       {code:'VC',hours:5.22,start:'',end:'',night:0,color:'#a3e635'},
       {code:'TIRO',hours:3,start:'',end:'',night:0,color:'#94a3b8'},
       {code:'CR',hours:10,start:'',end:'',night:0,color:'#ef4444'},
@@ -302,18 +355,29 @@
     ];
 
     let state = loadState();
-    let curYear = 2027, curMonth = 0; // Enero 2027
+    let curYear = 2027, curMonth = 0;
     let activeKey = null;
+    let editingShiftIdx = null;
+    let modalShift1 = '', modalShift2 = '';
+    let brushOn = false, brushCode = 'L';
+    let pasteMode = false;
+    let clipboardDay = null;
 
     function loadState(){
       try{
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cuadrante_turnos_v2');
         if(raw){
           const parsed = JSON.parse(raw);
           let shifts = Array.isArray(parsed.shifts) && parsed.shifts.length ? parsed.shifts : DEFAULT_SHIFTS.slice();
           if(!shifts.some(s=>s.code==='L')){
-            shifts.push({code:'L',hours:0,start:'',end:'',night:0,color:'#22c55e'});
+            shifts.unshift({code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN});
           }
+          shifts = shifts.map(s=>{
+            if(s.code==='L') return {...s,color:FREE_GREEN};
+            if(s.code==='E' && s.color==='#22c55e') return {...s,color:'#0d9488'};
+            if(s.code==='EE' && s.color==='#15803d') return {...s,color:'#0f766e'};
+            return s;
+          });
           return {
             baseHours: parsed.baseHours ?? 162,
             shifts,
@@ -329,7 +393,7 @@
     function toast(msg){
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.add('show');
-      clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'),2200);
+      clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'),2000);
     }
     function pad(n){return String(n).padStart(2,'0')}
     function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
@@ -346,10 +410,10 @@
       if(!shifts.length) return '';
       if(shifts.length === 1){
         const c = shifts[0].color;
-        return `background:${c}59;border-color:${c};`;
+        return `background:${c}66;border-color:${c};`;
       }
       const c1 = shifts[0].color, c2 = shifts[1].color;
-      return `background:linear-gradient(180deg,${c1}66 0%,${c1}66 50%,${c2}66 50%,${c2}66 100%);border-color:${c1};`;
+      return `background:linear-gradient(180deg,${c1}73 0%,${c1}73 50%,${c2}73 50%,${c2}73 100%);border-color:${c1};`;
     }
 
     function switchTab(tab,btn){
@@ -370,11 +434,69 @@
       renderCalendar();
     }
 
+    function updateClipboardLabel(){
+      const el = document.getElementById('clipboardStatus');
+      if(!clipboardDay){
+        el.textContent = 'Portapapeles vacío';
+        return;
+      }
+      const parts = [clipboardDay.shift, clipboardDay.shift2].filter(Boolean);
+      el.textContent = `Copiado: ${parts.length ? parts.join('+') : 'vacío'}`;
+    }
+
+    function toggleBrush(){
+      brushOn = !brushOn;
+      if(brushOn) pasteMode = false;
+      syncToolButtons();
+      renderBrushPicker();
+    }
+    function togglePasteMode(){
+      if(!clipboardDay) return toast('Primero copia un día');
+      pasteMode = !pasteMode;
+      if(pasteMode) brushOn = false;
+      syncToolButtons();
+      renderBrushPicker();
+    }
+    function syncToolButtons(){
+      const b1 = document.getElementById('btnBrush');
+      const b2 = document.getElementById('btnPasteMode');
+      b1.textContent = `Pincel: ${brushOn ? 'ON' : 'OFF'}`;
+      b1.classList.toggle('active-tool', brushOn);
+      b2.textContent = `Pegar al tocar: ${pasteMode ? 'ON' : 'OFF'}`;
+      b2.classList.toggle('active-tool', pasteMode);
+    }
+    function renderBrushPicker(){
+      const el = document.getElementById('brushPicker');
+      el.style.display = brushOn ? 'grid' : 'none';
+      if(!brushOn) return;
+      el.innerHTML = state.shifts.map(s=>`
+        <button type="button" class="pick-btn ${brushCode===s.code?'selected':''}"
+          style="background:${s.color}55" onclick="brushCode='${s.code}';renderBrushPicker()">
+          ${escapeHtml(s.code)}
+        </button>
+      `).join('');
+    }
+
+    function handleDayClick(key,d){
+      if(pasteMode && clipboardDay){
+        state.days[key] = {...clipboardDay};
+        saveState(); renderCalendar(); toast(`Pegado en día ${d}`);
+        return;
+      }
+      if(brushOn){
+        const prev = state.days[key] || {};
+        state.days[key] = {shift:brushCode, shift2:'', adj:prev.adj||0, note:prev.note||''};
+        saveState(); renderCalendar(); toast(`${brushCode} en día ${d}`);
+        return;
+      }
+      openDayModal(key,d);
+    }
+
     function renderCalendar(){
       const smap = shiftMap();
       const first = new Date(curYear,curMonth,1);
       const lastDay = new Date(curYear,curMonth+1,0).getDate();
-      const startDow = (first.getDay()+6)%7; // Lun=0
+      const startDow = (first.getDay()+6)%7;
       const monthName = first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
       document.getElementById('monthTitle').textContent = monthName.charAt(0).toUpperCase()+monthName.slice(1);
 
@@ -415,7 +537,7 @@
         const cell = document.createElement('div');
         cell.className = 'day';
         cell.style.cssText = cellBackgroundStyle(shifts);
-        cell.onclick = ()=>openDayModal(key,d);
+        cell.onclick = ()=>handleDayClick(key,d);
         cell.innerHTML = `
           <div class="num">${d}</div>
           <div class="day-content">
@@ -450,22 +572,59 @@
     function roundH(v){return Math.round(v*100)/100}
     function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
+    function renderModalPickers(){
+      const p1 = document.getElementById('picker1');
+      const p2 = document.getElementById('picker2');
+      p1.innerHTML =
+        `<button type="button" class="pick-btn ${modalShift1===''?'selected':''}" onclick="modalShift1='';renderModalPickers()">Vacío</button>` +
+        state.shifts.map(s=>`
+          <button type="button" class="pick-btn ${modalShift1===s.code?'selected':''}"
+            style="background:${s.color}55" onclick="modalShift1='${s.code}';renderModalPickers()">
+            ${escapeHtml(s.code)}
+          </button>
+        `).join('');
+
+      p2.innerHTML =
+        `<button type="button" class="pick-btn ${modalShift2===''?'selected':''}" onclick="modalShift2='';renderModalPickers()">Ninguno</button>` +
+        state.shifts.map(s=>`
+          <button type="button" class="pick-btn ${modalShift2===s.code?'selected':''}"
+            style="background:${s.color}55" onclick="modalShift2='${s.code}';renderModalPickers()">
+            ${escapeHtml(s.code)}
+          </button>
+        `).join('');
+    }
+
     function openDayModal(key,d){
       activeKey = key;
       const entry = state.days[key] || {};
       document.getElementById('modalTitle').textContent = `Día ${d}/${curMonth+1}/${curYear}`;
-      const sel1 = document.getElementById('dayShift');
-      const sel2 = document.getElementById('dayShift2');
-      const opts = state.shifts.map(s=>`<option value="${s.code}">${s.code} (${s.code==='L'?'Libre':s.hours+'h'})</option>`).join('');
-      sel1.innerHTML = '<option value="">— Sin turno —</option>' + opts;
-      sel2.innerHTML = '<option value="">— Ninguno (turno simple) —</option>' + opts;
-      sel1.value = entry.shift || '';
-      sel2.value = entry.shift2 || '';
+      modalShift1 = entry.shift || '';
+      modalShift2 = entry.shift2 || '';
+      renderModalPickers();
       document.getElementById('dayAdj').value = entry.adj ?? 0;
       document.getElementById('dayNote').value = entry.note ?? '';
       document.getElementById('dayModal').classList.add('open');
     }
     function closeModal(){document.getElementById('dayModal').classList.remove('open');}
+    function copyActiveDay(){
+      if(!activeKey) return;
+      const shift = modalShift1;
+      const shift2 = modalShift2 === shift ? '' : modalShift2;
+      const adj = Number(document.getElementById('dayAdj').value || 0);
+      const note = document.getElementById('dayNote').value.trim();
+      clipboardDay = {shift,shift2,adj,note};
+      updateClipboardLabel();
+      toast('Día copiado');
+    }
+    function pasteIntoActiveDay(){
+      if(!clipboardDay) return toast('No hay nada copiado');
+      modalShift1 = clipboardDay.shift || '';
+      modalShift2 = clipboardDay.shift2 || '';
+      document.getElementById('dayAdj').value = clipboardDay.adj ?? 0;
+      document.getElementById('dayNote').value = clipboardDay.note ?? '';
+      renderModalPickers();
+      toast('Pegado en el modal');
+    }
     function bumpAdj(delta){
       const el = document.getElementById('dayAdj');
       el.value = roundH((Number(el.value)||0) + delta);
@@ -473,8 +632,8 @@
     function setAdj(val){document.getElementById('dayAdj').value = val;}
     function saveDay(){
       if(!activeKey) return;
-      const shift = document.getElementById('dayShift').value;
-      let shift2 = document.getElementById('dayShift2').value;
+      const shift = modalShift1;
+      let shift2 = modalShift2;
       if(shift2 === shift) shift2 = '';
       const adj = Number(document.getElementById('dayAdj').value || 0);
       const note = document.getElementById('dayNote').value.trim();
@@ -516,11 +675,47 @@
             <span class="muted">${s.code==='L'?'Libre':s.hours+'h'} · noct ${s.night}h</span>
           </div>
           <div class="row">
+            <button class="sm" onclick="openShiftModal(${i})">Editar</button>
             <button class="sm" onclick="moveShift(${i},-1)" ${i===0?'disabled':''}>▲</button>
             <button class="sm" onclick="moveShift(${i},1)" ${i===state.shifts.length-1?'disabled':''}>▼</button>
           </div>
         </div>
       `).join('');
+    }
+    function openShiftModal(i){
+      editingShiftIdx = i;
+      const s = state.shifts[i];
+      document.getElementById('shiftModalTitle').textContent = `Editar turno ${s.code}`;
+      document.getElementById('editCode').value = s.code;
+      document.getElementById('editHours').value = s.hours;
+      document.getElementById('editStart').value = s.start || '';
+      document.getElementById('editEnd').value = s.end || '';
+      document.getElementById('editNight').value = s.night || 0;
+      document.getElementById('editColor').value = s.color || '#2563eb';
+      document.getElementById('shiftModal').classList.add('open');
+    }
+    function closeShiftModal(){document.getElementById('shiftModal').classList.remove('open');}
+    function saveEditedShift(){
+      if(editingShiftIdx === null) return;
+      const old = state.shifts[editingShiftIdx];
+      const code = document.getElementById('editCode').value.trim().toUpperCase() || old.code;
+      let color = document.getElementById('editColor').value;
+      if(code === 'L') color = FREE_GREEN;
+      state.shifts[editingShiftIdx] = {
+        code,
+        hours: Number(document.getElementById('editHours').value || 0),
+        start: document.getElementById('editStart').value,
+        end: document.getElementById('editEnd').value,
+        night: Number(document.getElementById('editNight').value || 0),
+        color
+      };
+      if(old.code !== code){
+        Object.values(state.days).forEach(d=>{
+          if(d.shift === old.code) d.shift = code;
+          if(d.shift2 === old.code) d.shift2 = code;
+        });
+      }
+      saveState(); closeShiftModal(); renderShifts(); renderCalendar(); toast('Turno actualizado');
     }
     function moveShift(i,dir){
       const j = i+dir;
@@ -531,13 +726,15 @@
     function addShift(){
       const code = document.getElementById('newCode').value.trim().toUpperCase();
       if(!code) return toast('Pon un código');
+      let color = document.getElementById('newColor').value;
+      if(code !== 'L' && color.toLowerCase() === FREE_GREEN) color = '#0d9488';
       state.shifts.push({
         code,
         hours: Number(document.getElementById('newHours').value || 0),
         start: document.getElementById('newStart').value,
         end: document.getElementById('newEnd').value,
         night: Number(document.getElementById('newNight').value || 0),
-        color: document.getElementById('newColor').value
+        color
       });
       saveState(); renderShifts(); toast('Turno añadido');
     }
@@ -562,7 +759,7 @@
       ctx.fillStyle = '#1d4ed8';
       roundRectPath(ctx,p,size*0.2,w,size*0.18,r); ctx.fill();
 
-      const cols = ['#facc15','#3b82f6','#22c55e','#fb923c','#6366f1','#a855f7'];
+      const cols = ['#facc15','#3b82f6',FREE_GREEN,'#fb923c','#6366f1','#a855f7'];
       const cw = size*0.17, ch = size*0.12, gap = size*0.045;
       for(let row=0;row<2;row++){
         for(let col=0;col<3;col++){
@@ -624,12 +821,12 @@
         const shifts = getDayShifts(entry, smap);
 
         if(shifts.length === 1){
-          ctx.fillStyle = shifts[0].color+'59';
+          ctx.fillStyle = shifts[0].color+'66';
           ctx.fillRect(x+4,y+4,cellW-8,cellH-8);
         }else if(shifts.length >= 2){
-          ctx.fillStyle = shifts[0].color+'66';
+          ctx.fillStyle = shifts[0].color+'73';
           ctx.fillRect(x+4,y+4,cellW-8,(cellH-8)/2);
-          ctx.fillStyle = shifts[1].color+'66';
+          ctx.fillStyle = shifts[1].color+'73';
           ctx.fillRect(x+4,y+4+(cellH-8)/2,cellW-8,(cellH-8)/2);
         }
         ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
@@ -661,6 +858,7 @@
     }
 
     document.getElementById('baseHours').value = state.baseHours;
+    updateClipboardLabel();
     renderCalendar();
     renderIconPreviews();
   </script>
