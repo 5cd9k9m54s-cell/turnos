@@ -46,23 +46,30 @@
     .dow div{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
     .dow .wknd{color:var(--danger)}
     .day{
-      min-height:74px;border:1px solid var(--line);border-radius:12px;padding:6px;
+      min-height:80px;border:1px solid var(--line);border-radius:12px;padding:6px;
       background:#fff;display:flex;flex-direction:column;justify-content:space-between;
-      cursor:pointer;position:relative;
+      cursor:pointer;position:relative;overflow:hidden;
     }
     .day.empty{background:#f1f5f9;border-style:dashed;cursor:default;opacity:.55}
-    .day .num{font-size:12px;font-weight:700}
-    .badge{
-      display:inline-block;padding:2px 6px;border-radius:7px;
-      font-size:11px;font-weight:800;line-height:1.2;
+    .day .num{font-size:12px;font-weight:800;position:relative;z-index:2}
+    .day-content{position:relative;z-index:2;display:flex;flex-direction:column;gap:2px}
+    .shift-stack{display:flex;flex-direction:column;gap:2px}
+    .shift-lbl{
+      display:inline-block;padding:1px 6px;border-radius:6px;
+      font-size:11px;font-weight:900;line-height:1.2;
+      background:rgba(255,255,255,.88);color:#0f172a;width:fit-content;
+      box-shadow:0 1px 2px rgba(15,23,42,.08);
     }
-    .meta-mini{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px;align-items:center}
-    .adj-tag{font-size:10px;font-weight:800;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:6px}
-    .note-dot{width:7px;height:7px;border-radius:999px;background:var(--blue);display:inline-block}
-    .note-txt{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .meta-mini{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;align-items:center}
+    .adj-tag{font-size:10px;font-weight:800;background:rgba(254,243,199,.95);color:#92400e;padding:1px 5px;border-radius:6px}
+    .note-dot{width:7px;height:7px;border-radius:999px;background:#0f172a;display:inline-block}
+    .note-txt{
+      font-size:10px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.82);
+      padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+    }
     .legend{display:flex;gap:8px;flex-wrap:wrap}
     .leg-item{display:flex;align-items:center;gap:6px;font-size:12px;background:#f8fafc;border:1px solid var(--line);padding:5px 8px;border-radius:10px}
-    .swatch{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.12)}
+    .swatch{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
     .shift-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
     .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
     .field label{font-size:12px;font-weight:700;color:var(--muted)}
@@ -99,7 +106,7 @@
     <div class="card between">
       <div>
         <h1>Cuadrante de Turnos</h1>
-        <div class="muted">Control horario, nocturnidad, ajustes y avisos</div>
+        <div class="muted">Control horario, turnos dobles, ajustes y avisos</div>
       </div>
       <button class="ghost sm no-print" onclick="exportImage()">Compartir / PNG</button>
     </div>
@@ -206,8 +213,12 @@
         <button class="sm" onclick="closeModal()">Cerrar</button>
       </div>
       <div class="field">
-        <label>Turno asignado</label>
+        <label>Turno principal (arriba / completo)</label>
         <select id="dayShift"></select>
+      </div>
+      <div class="field">
+        <label>Segundo turno — opcional (abajo / mitad inferior)</label>
+        <select id="dayShift2"></select>
       </div>
       <div class="field">
         <label>Ajuste de horas sobre el turno (ej. +1, +0.5, +2, -1)</label>
@@ -252,6 +263,7 @@
       {code:'NN',hours:8,start:'22:00',end:'06:00',night:6,color:'#4338ca'},
       {code:'A',hours:8,start:'08:00',end:'16:00',night:0,color:'#14b8a6'},
       {code:'B',hours:8,start:'14:30',end:'22:30',night:0.5,color:'#f472b6'},
+      {code:'L',hours:0,start:'',end:'',night:0,color:'#22c55e'},
       {code:'VC',hours:5.22,start:'',end:'',night:0,color:'#a3e635'},
       {code:'TIRO',hours:3,start:'',end:'',night:0,color:'#94a3b8'},
       {code:'CR',hours:10,start:'',end:'',night:0,color:'#ef4444'},
@@ -267,9 +279,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if(raw){
           const parsed = JSON.parse(raw);
+          let shifts = Array.isArray(parsed.shifts) && parsed.shifts.length ? parsed.shifts : DEFAULT_SHIFTS.slice();
+          if(!shifts.some(s=>s.code==='L')){
+            shifts.push({code:'L',hours:0,start:'',end:'',night:0,color:'#22c55e'});
+          }
           return {
             baseHours: parsed.baseHours ?? 162,
-            shifts: Array.isArray(parsed.shifts) && parsed.shifts.length ? parsed.shifts : DEFAULT_SHIFTS.slice(),
+            shifts,
             days: parsed.days || {}
           };
         }
@@ -287,6 +303,23 @@
     function pad(n){return String(n).padStart(2,'0')}
     function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
     function shiftMap(){return Object.fromEntries(state.shifts.map(s=>[s.code,s]))}
+
+    function getDayShifts(entry, smap){
+      const list = [];
+      if(entry.shift && smap[entry.shift]) list.push(smap[entry.shift]);
+      if(entry.shift2 && smap[entry.shift2] && entry.shift2 !== entry.shift) list.push(smap[entry.shift2]);
+      return list;
+    }
+
+    function cellBackgroundStyle(shifts){
+      if(!shifts.length) return '';
+      if(shifts.length === 1){
+        const c = shifts[0].color;
+        return `background:${c}59;border-color:${c};`;
+      }
+      const c1 = shifts[0].color, c2 = shifts[1].color;
+      return `background:linear-gradient(180deg,${c1}66 0%,${c1}66 50%,${c2}66 50%,${c2}66 100%);border-color:${c1};`;
+    }
 
     function switchTab(tab,btn){
       ['cal','res','shifts','cfg'].forEach(t=>{
@@ -329,28 +362,33 @@
       for(let d=1;d<=lastDay;d++){
         const key = dateKey(curYear,curMonth,d);
         const entry = state.days[key] || {};
-        const sh = entry.shift ? smap[entry.shift] : null;
+        const shifts = getDayShifts(entry, smap);
         const adj = Number(entry.adj || 0);
         const note = (entry.note || '').trim();
 
-        if(sh){
-          usedCodes.add(sh.code);
-          totalH += Number(sh.hours || 0) + adj;
-          nightH += Number(sh.night || 0);
+        if(shifts.length){
+          shifts.forEach(s=>{
+            usedCodes.add(s.code);
+            totalH += Number(s.hours || 0);
+            nightH += Number(s.night || 0);
+          });
+          totalH += adj;
         }else if(adj){
           totalH += adj;
         }
         if(note || adj){
-          notes.push(`${pad(d)}: ${sh ? sh.code+' ' : ''}${adj ? (adj>0?`+${adj}h`:`${adj}h`) : ''} ${note}`.trim());
+          const lbls = shifts.map(s=>s.code).join('+');
+          notes.push(`${pad(d)}: ${lbls ? lbls+' ' : ''}${adj ? (adj>0?`+${adj}h`:`${adj}h`) : ''} ${note}`.trim());
         }
 
         const cell = document.createElement('div');
         cell.className = 'day';
+        cell.style.cssText = cellBackgroundStyle(shifts);
         cell.onclick = ()=>openDayModal(key,d);
         cell.innerHTML = `
           <div class="num">${d}</div>
-          <div>
-            ${sh ? `<span class="badge" style="background:${sh.color}26;color:#0f172a;border:1px solid ${sh.color}">${sh.code}</span>` : ''}
+          <div class="day-content">
+            ${shifts.length ? `<div class="shift-stack">${shifts.map(s=>`<span class="shift-lbl" style="border-left:3px solid ${s.color}">${escapeHtml(s.code)}</span>`).join('')}</div>` : ''}
             <div class="meta-mini">
               ${adj ? `<span class="adj-tag">${adj>0?'+'+adj:adj}h</span>` : ''}
               ${note ? `<span class="note-dot"></span>` : ''}
@@ -370,7 +408,7 @@
       const orderedUsed = state.shifts.filter(s=>usedCodes.has(s.code));
       const leg = document.getElementById('monthLegend');
       leg.innerHTML = orderedUsed.length
-        ? orderedUsed.map(s=>`<div class="leg-item"><span class="swatch" style="background:${s.color}"></span><strong>${s.code}</strong><span class="muted">${s.hours}h</span></div>`).join('')
+        ? orderedUsed.map(s=>`<div class="leg-item"><span class="swatch" style="background:${s.color}"></span><strong>${s.code}</strong><span class="muted">${s.code==='L'?'Libre':s.hours+'h'}</span></div>`).join('')
         : '<span class="muted">Sin turnos asignados este mes.</span>';
 
       document.getElementById('monthNotesList').innerHTML = notes.length
@@ -385,9 +423,13 @@
       activeKey = key;
       const entry = state.days[key] || {};
       document.getElementById('modalTitle').textContent = `Día ${d}/${curMonth+1}/${curYear}`;
-      const sel = document.getElementById('dayShift');
-      sel.innerHTML = '<option value="">— Sin turno —</option>' +
-        state.shifts.map(s=>`<option value="${s.code}" ${entry.shift===s.code?'selected':''}>${s.code} (${s.hours}h)</option>`).join('');
+      const sel1 = document.getElementById('dayShift');
+      const sel2 = document.getElementById('dayShift2');
+      const opts = state.shifts.map(s=>`<option value="${s.code}">${s.code} (${s.code==='L'?'Libre':s.hours+'h'})</option>`).join('');
+      sel1.innerHTML = '<option value="">— Sin turno —</option>' + opts;
+      sel2.innerHTML = '<option value="">— Ninguno (turno simple) —</option>' + opts;
+      sel1.value = entry.shift || '';
+      sel2.value = entry.shift2 || '';
       document.getElementById('dayAdj').value = entry.adj ?? 0;
       document.getElementById('dayNote').value = entry.note ?? '';
       document.getElementById('dayModal').classList.add('open');
@@ -401,10 +443,12 @@
     function saveDay(){
       if(!activeKey) return;
       const shift = document.getElementById('dayShift').value;
+      let shift2 = document.getElementById('dayShift2').value;
+      if(shift2 === shift) shift2 = '';
       const adj = Number(document.getElementById('dayAdj').value || 0);
       const note = document.getElementById('dayNote').value.trim();
-      if(!shift && !adj && !note) delete state.days[activeKey];
-      else state.days[activeKey] = {shift,adj,note};
+      if(!shift && !shift2 && !adj && !note) delete state.days[activeKey];
+      else state.days[activeKey] = {shift,shift2,adj,note};
       saveState(); closeModal(); renderCalendar(); toast('Día guardado');
     }
     function clearDay(){
@@ -420,11 +464,11 @@
       let adjSum = 0, notesCount = 0;
       Object.entries(state.days).forEach(([k,v])=>{
         if(!k.startsWith(prefix)) return;
-        if(v.shift) counts[v.shift] = (counts[v.shift]||0)+1;
+        getDayShifts(v, smap).forEach(s=>{ counts[s.code] = (counts[s.code]||0)+1; });
         if(v.adj) adjSum += Number(v.adj);
         if(v.note) notesCount++;
       });
-      const rows = state.shifts.filter(s=>counts[s.code]).map(s=>`<li><strong>${s.code}</strong>: ${counts[s.code]} días (${roundH(counts[s.code]*s.hours)}h)</li>`);
+      const rows = state.shifts.filter(s=>counts[s.code]).map(s=>`<li><strong>${s.code}</strong>: ${counts[s.code]} (${s.code==='L'?'Libre':roundH(counts[s.code]*s.hours)+'h'})</li>`);
       document.getElementById('summaryBody').innerHTML = `
         <ul>${rows.join('') || '<li>Sin turnos este mes</li>'}</ul>
         <p>Ajustes acumulados: <strong>${adjSum>0?'+'+adjSum:adjSum}h</strong> · Avisos: <strong>${notesCount}</strong></p>
@@ -438,7 +482,7 @@
           <div class="row">
             <span class="swatch" style="background:${s.color}"></span>
             <strong>${s.code}</strong>
-            <span class="muted">${s.hours}h · noct ${s.night}h</span>
+            <span class="muted">${s.code==='L'?'Libre':s.hours+'h'} · noct ${s.night}h</span>
           </div>
           <div class="row">
             <button class="sm" onclick="moveShift(${i},-1)" ${i===0?'disabled':''}>▲</button>
@@ -546,21 +590,28 @@
         const x = 48 + col*cellW, y = 170 + row*cellH;
         const key = dateKey(curYear,curMonth,d);
         const entry = state.days[key] || {};
-        const sh = entry.shift ? smap[entry.shift] : null;
+        const shifts = getDayShifts(entry, smap);
+
+        if(shifts.length === 1){
+          ctx.fillStyle = shifts[0].color+'59';
+          ctx.fillRect(x+4,y+4,cellW-8,cellH-8);
+        }else if(shifts.length >= 2){
+          ctx.fillStyle = shifts[0].color+'66';
+          ctx.fillRect(x+4,y+4,cellW-8,(cellH-8)/2);
+          ctx.fillStyle = shifts[1].color+'66';
+          ctx.fillRect(x+4,y+4+(cellH-8)/2,cellW-8,(cellH-8)/2);
+        }
         ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
         ctx.strokeRect(x+3,y+3,cellW-6,cellH-6);
-        if(sh){
-          ctx.fillStyle = sh.color+'33';
-          ctx.fillRect(x+5,y+5,cellW-10,cellH-10);
-        }
+
         ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px system-ui';
         ctx.fillText(String(d), x+14, y+36);
-        if(sh){
-          ctx.font = 'bold 28px system-ui';
-          ctx.fillText(sh.code, x+14, y+76);
+        if(shifts.length){
+          ctx.font = 'bold 26px system-ui';
+          ctx.fillText(shifts.map(s=>s.code).join(' / '), x+14, y+76);
         }
         if(entry.note){
-          ctx.fillStyle = '#2563eb'; ctx.font = '18px system-ui';
+          ctx.fillStyle = '#0f172a'; ctx.font = '18px system-ui';
           ctx.fillText(entry.note.slice(0,16), x+14, y+118);
         }
       }
