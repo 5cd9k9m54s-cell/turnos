@@ -13,7 +13,7 @@
   <style>
     :root{
       --bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
-      --blue:#2563eb;--blue-soft:#eff6ff;--danger:#dc2626;--free:#16a34a;
+      --blue:#2563eb;--blue-soft:#eff6ff;--danger:#dc2626;--free:#16a34a;--fest:#f59e0b;
       --radius:16px;--shadow:0 8px 24px rgba(15,23,42,.06);
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,7 +22,7 @@
       font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
       padding-bottom:108px;
     }
-    .wrap{max-width:720px;margin:0 auto;padding:14px}
+    .wrap{max-width:820px;margin:0 auto;padding:14px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
     .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .between{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -30,10 +30,7 @@
     h1{margin:0;font-size:20px}
     h2{margin:0 0 8px;font-size:16px}
     button,input,select,textarea{font:inherit;color:var(--ink)}
-    button{
-      border:1px solid var(--line);background:#fff;border-radius:12px;
-      padding:10px 12px;font-weight:600;cursor:pointer;
-    }
+    button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer}
     button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
     button.dark{background:#0f172a;border-color:#0f172a;color:#fff}
     button.ghost{background:var(--blue-soft);border-color:#bfdbfe;color:var(--blue)}
@@ -42,32 +39,26 @@
     .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
     .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
     .kpi .lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
-    .kpi .val{font-size:22px;font-weight:800;margin-top:2px}
+    .kpi .val{font-size:20px;font-weight:800;margin-top:2px}
     .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
     .dow div{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
     .dow .wknd{color:var(--danger)}
     .day{
-      min-height:80px;border:1px solid var(--line);border-radius:12px;padding:6px;
+      min-height:82px;border:1px solid var(--line);border-radius:12px;padding:6px;
       background:#fff;display:flex;flex-direction:column;justify-content:space-between;
       cursor:pointer;position:relative;overflow:hidden;
     }
     .day.empty{background:#f1f5f9;border-style:dashed;cursor:default;opacity:.55}
-    .day .num{font-size:12px;font-weight:800;position:relative;z-index:2}
+    .day-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+    .day .num{font-size:12px;font-weight:800}
+    .fest-pill{font-size:9px;font-weight:900;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:0 4px;border-radius:5px}
     .day-content{position:relative;z-index:2;display:flex;flex-direction:column;gap:2px}
     .shift-stack{display:flex;flex-direction:column;gap:2px}
-    .shift-lbl{
-      display:inline-block;padding:1px 6px;border-radius:6px;
-      font-size:11px;font-weight:900;line-height:1.2;
-      background:rgba(255,255,255,.9);color:#0f172a;width:fit-content;
-      box-shadow:0 1px 2px rgba(15,23,42,.08);
-    }
+    .shift-lbl{display:inline-block;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:900;line-height:1.2;background:rgba(255,255,255,.9);color:#0f172a;width:fit-content}
     .meta-mini{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;align-items:center}
     .adj-tag{font-size:10px;font-weight:800;background:rgba(254,243,199,.95);color:#92400e;padding:1px 5px;border-radius:6px}
     .note-dot{width:7px;height:7px;border-radius:999px;background:#0f172a;display:inline-block}
-    .note-txt{
-      font-size:10px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.85);
-      padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
-    }
+    .note-txt{font-size:10px;font-weight:600;color:#0f172a;background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .legend{display:flex;gap:8px;flex-wrap:wrap}
     .leg-item{display:flex;align-items:center;gap:6px;font-size:12px;background:#f8fafc;border:1px solid var(--line);padding:5px 8px;border-radius:10px}
     .swatch{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
@@ -77,53 +68,45 @@
     input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;width:100%}
     input[type="checkbox"]{width:auto}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
     .check-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--muted)}
-
     .picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-    .pick-btn{
-      padding:8px 6px;border-radius:10px;border:2px solid var(--line);
-      font-size:12px;font-weight:800;text-align:center;background:#fff;
-    }
-    .pick-btn.selected{border-color:#0f172a;box-shadow:0 0 0 2px rgba(15,23,42,.18);transform:scale(1.02)}
-    .brush-bar{
-      display:flex;gap:6px;align-items:center;flex-wrap:wrap;
-      margin-top:8px;padding:8px;border-radius:12px;background:#f1f5f9;border:1px solid var(--line);
-    }
-    .clip-pill{
-      font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;
-      background:#dbeafe;color:#1e40af;
-    }
+    .pick-btn{padding:8px 6px;border-radius:10px;border:2px solid var(--line);font-size:12px;font-weight:800;text-align:center;background:#fff}
+    .pick-btn.selected{border-color:#0f172a;box-shadow:0 0 0 2px rgba(15,23,42,.18)}
+    .brush-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px;border-radius:12px;background:#f1f5f9;border:1px solid var(--line)}
+    .clip-pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#dbeafe;color:#1e40af}
+
+    /* Mini calendarios anuales */
+    .mini-year-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media(max-width:560px){.mini-year-grid{grid-template-columns:1fr}}
+    .mini-card{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;cursor:pointer}
+    .mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px}
+    .mini-cell{height:16px;border-radius:3px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#334155}
+    .mini-cell.fest{outline:1.5px solid var(--fest)}
+
+    table.nom-table{width:100%;border-collapse:collapse;font-size:13px}
+    table.nom-table th,table.nom-table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+    table.nom-table td.num,table.nom-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+    .extra-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#f8fafc}
 
     .nav{
       position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);
       backdrop-filter:blur(12px);border-top:1px solid var(--line);
-      display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
-      padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+      display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+      padding:8px 6px calc(10px + env(safe-area-inset-bottom));
       z-index:20;box-shadow:0 -6px 20px rgba(15,23,42,.06);
     }
-    .nav button{
-      border:1px solid transparent;background:transparent;border-radius:14px;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;
-      gap:4px;padding:8px 4px;min-height:60px;font-size:12px;font-weight:700;color:var(--muted);
-    }
-    .nav button svg{width:22px;height:22px;stroke-width:2.1}
-    .nav button.active{
-      color:var(--blue);background:var(--blue-soft);border-color:#bfdbfe;font-weight:800;
-    }
+    .nav button{border:1px solid transparent;background:transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;min-height:60px;font-size:11px;font-weight:700;color:var(--muted)}
+    .nav button svg{width:20px;height:20px;stroke-width:2.1}
+    .nav button.active{color:var(--blue);background:var(--blue-soft);border-color:#bfdbfe;font-weight:800}
 
-    .modal-bg{
-      position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;
-      align-items:flex-end;justify-content:center;z-index:40;padding:12px;
-    }
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center;z-index:40;padding:12px}
     .modal-bg.open{display:flex}
     .modal{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:16px}
     .icon-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
     .icon-box{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;background:#f8fafc}
-    .icon-box img{width:96px;height:96px;border-radius:22%;display:block;margin:8px auto;box-shadow:0 6px 18px rgba(15,23,42,.16)}
-    .toast{
-      position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;
-      padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:60;display:none;
-    }
+    .icon-box img{width:96px;height:96px;border-radius:22%;display:block;margin:8px auto}
+    .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:60;display:none}
     .toast.show{display:block}
     @media print{.nav,.modal-bg,.no-print{display:none!important}body{background:#fff;padding:0}}
   </style>
@@ -134,7 +117,7 @@
     <div class="card between">
       <div>
         <h1>Cuadrante de Turnos</h1>
-        <div class="muted">Control horario, turnos dobles, pincel y copiar/pegar</div>
+        <div class="muted">Turnos, festivos, nómina y certificado de retenciones</div>
       </div>
       <button class="ghost sm no-print" onclick="exportImage()">Compartir / PNG</button>
     </div>
@@ -159,6 +142,7 @@
         <div class="brush-bar no-print">
           <button id="btnBrush" class="sm" type="button" onclick="toggleBrush()">Pincel: OFF</button>
           <button id="btnPasteMode" class="sm" type="button" onclick="togglePasteMode()">Pegar al tocar: OFF</button>
+          <button id="btnFestMode" class="sm" type="button" onclick="toggleFestMode()">Marcar festivo: OFF</button>
           <span id="clipboardStatus" class="clip-pill">Portapapeles vacío</span>
         </div>
         <div id="brushPicker" class="picker-grid no-print" style="display:none;margin-bottom:8px"></div>
@@ -179,11 +163,93 @@
       </div>
     </section>
 
-    <!-- TAB: RESUMEN -->
+    <!-- TAB: RESUMEN ANUAL -->
     <section id="tab-res" style="display:none">
       <div class="card">
-        <h2>Resumen mensual</h2>
-        <div id="summaryBody" class="muted"></div>
+        <div class="between" style="margin-bottom:10px">
+          <button class="sm" onclick="changeYear(-1)">&lt; Año</button>
+          <div style="text-align:center">
+            <div id="yearTitle" style="font-weight:800;font-size:18px"></div>
+            <div id="yearSub" class="muted"></div>
+          </div>
+          <button class="sm" onclick="changeYear(1)">Año &gt;</button>
+        </div>
+        <div id="miniYearGrid" class="mini-year-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB: NÓMINA & CERTIFICADO -->
+    <section id="tab-nom" style="display:none">
+      <div class="card">
+        <div class="between" style="margin-bottom:10px">
+          <div>
+            <h2>Nómina mensual</h2>
+            <div id="nomRateInfo" class="muted"></div>
+          </div>
+          <div class="row">
+            <select id="nomYear" onchange="renderNomina()" style="width:auto">
+              <option value="2026">2026</option>
+              <option value="2027">2027 (+3,5%)</option>
+            </select>
+            <select id="nomMonth" onchange="renderNomina()" style="width:auto"></select>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Bruto estimado</div><div id="nomBruto" class="val">0 €</div></div>
+          <div class="kpi"><div class="lbl">IRPF est. (16%)</div><div id="nomIrpf" class="val" style="color:var(--danger)">0 €</div></div>
+          <div class="kpi"><div class="lbl">Neto estimado</div><div id="nomNeto" class="val" style="color:var(--free)">0 €</div></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>Horas armadas (peligrosidad var.)</label>
+            <input id="nomArmedHours" type="number" step="0.5" onchange="saveNomInputs()" />
+          </div>
+          <div class="field">
+            <label>Horas extra manuales (opcional)</label>
+            <input id="nomExtraOverride" type="number" step="0.5" placeholder="Auto cuadrante" onchange="saveNomInputs()" />
+          </div>
+          <div class="field">
+            <label>% IRPF estimado</label>
+            <input id="nomIrpfPct" type="number" step="0.5" value="16" onchange="saveNomInputs()" />
+          </div>
+        </div>
+
+        <div id="nomBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <h2>Conceptos extra del mes (ej. Plus Navidad 80 €)</h2>
+        <div class="grid-2">
+          <div class="field"><label>Concepto</label><input id="extraConcept" placeholder="Ej. Plus Navidad" /></div>
+          <div class="field"><label>Importe (€)</label><input id="extraAmount" type="number" step="0.01" placeholder="80" /></div>
+        </div>
+        <button class="primary sm" type="button" onclick="addExtraConcept()">Añadir concepto</button>
+        <div id="extraConceptsList" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Cargar nómina real cobrada (para certificado)</h2>
+        <div class="grid-3">
+          <div class="field"><label>Bruto real (€)</label><input id="realBruto" type="number" step="0.01" placeholder="Ej. 3005.07" /></div>
+          <div class="field"><label>IRPF retenido (€)</label><input id="realIrpf" type="number" step="0.01" placeholder="Ej. 426.28" /></div>
+          <div class="field"><label>SS / Deducciones (€)</label><input id="realSs" type="number" step="0.01" placeholder="Ej. 194.67" /></div>
+        </div>
+        <div class="row">
+          <button class="dark sm" type="button" onclick="saveRealPayroll()">Guardar nómina real</button>
+          <button class="sm" type="button" onclick="clearRealPayroll()">Borrar real del mes</button>
+          <span id="realStatus" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:8px">
+          <h2>Certificado de retenciones anual</h2>
+          <span class="muted">12 pagas + 3 extras (Mar, Jun, Dic)</span>
+        </div>
+        <div id="certSummary" class="kpis"></div>
+        <div id="certTableWrap"></div>
       </div>
     </section>
 
@@ -206,7 +272,7 @@
         </div>
         <label class="check-row">
           <input id="newAutoCalc" type="checkbox" checked onchange="onNewRangeChange()" />
-          Calcular horas totales y nocturnas (22:00–06:00) automáticamente al cambiar la franja
+          Calcular horas totales y nocturnas (22:00–06:00) automáticamente
         </label>
         <button class="primary" onclick="addShift()">Añadir turno</button>
       </div>
@@ -216,9 +282,6 @@
     <section id="tab-cfg" style="display:none">
       <div class="card">
         <h2>Copia de seguridad (JSON)</h2>
-        <div class="muted" style="margin-bottom:10px">
-          Exporta o importa tus turnos, horarios, colores, días, ajustes y avisos.
-        </div>
         <div class="row">
           <button class="primary" type="button" onclick="exportJson()">Exportar JSON</button>
           <button type="button" onclick="document.getElementById('importJsonInput').click()">Importar JSON</button>
@@ -228,20 +291,15 @@
 
       <div class="card">
         <h2>Iconos PNG para iPhone / GitHub Pages</h2>
-        <div class="muted">
-          Si el botón no descarga en tu iPhone, <strong>mantén pulsada la imagen</strong> de abajo y elige <em>Guardar en Fotos</em> o <em>Compartir → Guardar en Archivos</em>. Súbelos sin cambiar nombre junto a <code>index.html</code>.
-        </div>
         <div class="icon-grid">
           <div class="icon-box">
             <strong>apple-touch-icon.png</strong>
-            <div class="muted">180 × 180 px</div>
-            <img id="preview180" alt="Vista previa 180x180" />
+            <img id="preview180" alt="180x180" />
             <button class="primary sm" style="width:100%" onclick="downloadIcon(180,'apple-touch-icon.png')">Descargar 180×180</button>
           </div>
           <div class="icon-box">
             <strong>icon-512.png</strong>
-            <div class="muted">512 × 512 px</div>
-            <img id="preview512" alt="Vista previa 512x512" />
+            <img id="preview512" alt="512x512" />
             <button class="dark sm" style="width:100%" onclick="downloadIcon(512,'icon-512.png')">Descargar 512×512</button>
           </div>
         </div>
@@ -269,19 +327,20 @@
           <button class="sm" type="button" onclick="closeModal()">Cerrar</button>
         </div>
       </div>
-
+      <label class="check-row">
+        <input id="dayFestManual" type="checkbox" />
+        Marcar manualmente como festivo (independiente de fin de semana)
+      </label>
       <div class="field">
         <label>Turno 1 (principal / arriba)</label>
         <div id="picker1" class="picker-grid"></div>
       </div>
-
       <div class="field">
         <label>Turno 2 — opcional (doble / abajo)</label>
         <div id="picker2" class="picker-grid"></div>
       </div>
-
       <div class="field">
-        <label>Ajuste de horas sobre el turno (ej. +1, +0.5, +2, -1)</label>
+        <label>Ajuste de horas sobre el turno</label>
         <div class="row" style="margin-bottom:6px">
           <button class="sm" type="button" onclick="bumpAdj(0.5)">+0.5h</button>
           <button class="sm" type="button" onclick="bumpAdj(1)">+1h</button>
@@ -291,8 +350,8 @@
         <input id="dayAdj" type="number" step="0.25" value="0" />
       </div>
       <div class="field">
-        <label>Nota / aviso del día (ej. Dentista 17:00, Salida tarde)</label>
-        <textarea id="dayNote" rows="2" placeholder="Escribe aquí cualquier aviso..."></textarea>
+        <label>Nota / aviso del día</label>
+        <textarea id="dayNote" rows="2"></textarea>
       </div>
       <div class="row">
         <button class="primary" style="flex:1" onclick="saveDay()">Guardar día</button>
@@ -318,42 +377,55 @@
       </div>
       <label class="check-row">
         <input id="editAutoCalc" type="checkbox" checked onchange="onEditRangeChange()" />
-        Calcular horas totales y nocturnas (22:00–06:00) automáticamente al cambiar la franja
+        Calcular horas totales y nocturnas (22:00–06:00) automáticamente
       </label>
       <button class="primary" style="width:100%" onclick="saveEditedShift()">Guardar cambios</button>
     </div>
   </div>
 
-  <nav class="nav no-print" aria-label="Navegación principal">
+  <nav class="nav no-print">
     <button class="active" data-tab="cal" onclick="switchTab('cal',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       <span>Calendario</span>
     </button>
     <button data-tab="res" onclick="switchTab('res',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
       <span>Resumen</span>
     </button>
+    <button data-tab="nom" onclick="switchTab('nom',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Nómina</span>
+    </button>
     <button data-tab="shifts" onclick="switchTab('shifts',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 6h16M4 12h16M4 18h16"/>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       <span>Turnos</span>
     </button>
     <button data-tab="cfg" onclick="switchTab('cfg',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Ajustes</span>
     </button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'cuadrante_turnos_v3';
+    const STORAGE_KEY = 'cuadrante_turnos_v4';
     const FREE_GREEN = '#16a34a';
+    const EXTRA_PAY_MONTHS = new Set([2, 5, 11]); // Marzo, Junio, Diciembre (0-based)
+
+    const NOMINA_2026 = {
+      base: 1161.28,
+      antiguedad: 91.72,
+      peligrosidadFija: 24.08,
+      transporte: 137.81,
+      vestuario: 112.28,
+      coord: 116.13,
+      peligrosidadVar: 1.52,
+      extraHora: 10.75,
+      extraJefeEquipo: 0.70,
+      festivoHora: 1.02,
+      nocturnidadHora: 1.26,
+      pagaExtraBase: 1643.30
+    };
+
     const DEFAULT_SHIFTS = [
       {code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN},
       {code:'D',hours:12,start:'07:00',end:'19:00',night:0,color:'#facc15'},
@@ -375,384 +447,485 @@
     ];
 
     let state = loadState();
-    let curYear = 2027, curMonth = 0;
-    let activeKey = null;
-    let editingShiftIdx = null;
+    let curYear = 2026, curMonth = 10; // Nov 2026
+    let activeKey = null, editingShiftIdx = null;
     let modalShift1 = '', modalShift2 = '';
-    let brushOn = false, brushCode = 'L';
-    let pasteMode = false;
+    let brushOn = false, brushCode = 'L', pasteMode = false, festMode = false;
     let clipboardDay = null;
 
     function loadState(){
       try{
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cuadrante_turnos_v2');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cuadrante_turnos_v3') || localStorage.getItem('cuadrante_turnos_v2');
         if(raw){
-          const parsed = JSON.parse(raw);
-          let shifts = Array.isArray(parsed.shifts) && parsed.shifts.length ? parsed.shifts : DEFAULT_SHIFTS.slice();
-          if(!shifts.some(s=>s.code==='L')){
-            shifts.unshift({code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN});
-          }
-          shifts = shifts.map(s=>s.code==='L' ? {...s,color:FREE_GREEN} : s);
+          const p = JSON.parse(raw);
+          let shifts = Array.isArray(p.shifts) && p.shifts.length ? p.shifts : DEFAULT_SHIFTS.slice();
+          if(!shifts.some(s=>s.code==='L')) shifts.unshift({code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN});
+          shifts = shifts.map(s=>s.code==='L'?{...s,color:FREE_GREEN}:s);
           return {
-            baseHours: parsed.baseHours ?? 162,
+            baseHours: p.baseHours ?? 162,
             shifts,
-            days: parsed.days || {}
+            days: p.days || {},
+            payrollMonths: p.payrollMonths || {}
           };
         }
       }catch(e){}
-      return {baseHours:162,shifts:DEFAULT_SHIFTS.slice(),days:{}};
+      return {baseHours:162,shifts:DEFAULT_SHIFTS.slice(),days:{},payrollMonths:{}};
     }
-    function saveState(){
-      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
-    }
-    function toast(msg){
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.add('show');
-      clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'),2000);
-    }
+    function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
+    function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2000);}
     function pad(n){return String(n).padStart(2,'0')}
     function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
+    function monthKey(y,m){return `${y}-${pad(m+1)}`}
     function shiftMap(){return Object.fromEntries(state.shifts.map(s=>[s.code,s]))}
+    function roundH(v){return Math.round(v*100)/100}
+    function eur(v){return new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(v||0)}
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
-    function parseTimeToMinutes(t){
-      if(!t || typeof t !== 'string' || !t.includes(':')) return null;
-      const [h,m] = t.split(':').map(Number);
-      if(Number.isNaN(h) || Number.isNaN(m)) return null;
-      return h*60 + m;
-    }
-
-    function computeHoursFromRange(start, end){
-      const s = parseTimeToMinutes(start);
-      const e = parseTimeToMinutes(end);
-      if(s === null || e === null) return null;
-      let diff = e - s;
-      if(diff <= 0) diff += 24*60;
+    function getRatesForYear(y){
+      const mult = y >= 2027 ? Math.pow(1.035, y - 2026) : 1;
       return {
-        hours: Math.round((diff/60)*100)/100,
-        night: computeNightHoursFromRange(start, end)
+        mult,
+        fijos: roundH((NOMINA_2026.base+NOMINA_2026.antiguedad+NOMINA_2026.peligrosidadFija+NOMINA_2026.transporte+NOMINA_2026.vestuario+NOMINA_2026.coord)*mult),
+        peligrosidadVar: roundH(NOMINA_2026.peligrosidadVar*mult),
+        extraHora: roundH(NOMINA_2026.extraHora*mult),
+        extraJefeEquipo: roundH(NOMINA_2026.extraJefeEquipo*mult),
+        festivoHora: roundH(NOMINA_2026.festivoHora*mult),
+        nocturnidadHora: roundH(NOMINA_2026.nocturnidadHora*mult),
+        pagaExtra: roundH(NOMINA_2026.pagaExtraBase*mult)
       };
     }
 
-    function computeNightHoursFromRange(start, end){
-      const s = parseTimeToMinutes(start);
-      const e = parseTimeToMinutes(end);
-      if(s === null || e === null) return 0;
-      let endMin = e;
-      if(endMin <= s) endMin += 24*60;
-      const windows = [
-        [0, 6*60],
-        [22*60, 30*60],
-        [46*60, 54*60]
-      ];
-      let nightMin = 0;
-      for(const [ws, we] of windows){
-        const ov = Math.max(0, Math.min(endMin, we) - Math.max(s, ws));
-        nightMin += ov;
-      }
-      return Math.round((nightMin/60)*100)/100;
+    function parseTimeToMinutes(t){
+      if(!t || !t.includes(':')) return null;
+      const [h,m] = t.split(':').map(Number);
+      return Number.isNaN(h)||Number.isNaN(m) ? null : h*60+m;
     }
-
+    function computeHoursFromRange(start,end){
+      const s=parseTimeToMinutes(start), e=parseTimeToMinutes(end);
+      if(s===null||e===null) return null;
+      let diff=e-s; if(diff<=0) diff+=1440;
+      let endMin=e; if(endMin<=s) endMin+=1440;
+      let nightMin=0;
+      for(const [ws,we] of [[0,360],[1320,1800],[2760,3240]]){
+        nightMin += Math.max(0, Math.min(endMin,we)-Math.max(s,ws));
+      }
+      return {hours:roundH(diff/60), night:roundH(nightMin/60)};
+    }
     function onNewRangeChange(){
       if(!document.getElementById('newAutoCalc').checked) return;
-      const start = document.getElementById('newStart').value;
-      const end = document.getElementById('newEnd').value;
-      const res = computeHoursFromRange(start, end);
-      if(!res) return;
-      document.getElementById('newHours').value = res.hours;
-      document.getElementById('newNight').value = res.night;
+      const r=computeHoursFromRange(document.getElementById('newStart').value,document.getElementById('newEnd').value);
+      if(r){document.getElementById('newHours').value=r.hours;document.getElementById('newNight').value=r.night;}
     }
-
     function onEditRangeChange(){
       if(!document.getElementById('editAutoCalc').checked) return;
-      const start = document.getElementById('editStart').value;
-      const end = document.getElementById('editEnd').value;
-      const res = computeHoursFromRange(start, end);
-      if(!res) return;
-      document.getElementById('editHours').value = res.hours;
-      document.getElementById('editNight').value = res.night;
+      const r=computeHoursFromRange(document.getElementById('editStart').value,document.getElementById('editEnd').value);
+      if(r){document.getElementById('editHours').value=r.hours;document.getElementById('editNight').value=r.night;}
+    }
+
+    function isWeekendFestivo(y,m,d){
+      const dow = new Date(y,m,d).getDay(); // 0=Dom, 6=Sáb
+      return dow === 0 || dow === 6;
+    }
+    function isDayFestivo(y,m,d){
+      const entry = state.days[dateKey(y,m,d)] || {};
+      return isWeekendFestivo(y,m,d) || Boolean(entry.festManual);
     }
 
     function formatSchedule(s){
-      if(s.code === 'L') return 'Libre';
+      if(s.code==='L') return 'Libre';
       if(s.start && s.end) return `${s.start}–${s.end}`;
       return `${s.hours}h`;
     }
-
-    function getDayShifts(entry, smap){
-      const list = [];
+    function getDayShifts(entry,smap){
+      const list=[];
       if(entry.shift && smap[entry.shift]) list.push(smap[entry.shift]);
-      if(entry.shift2 && smap[entry.shift2] && entry.shift2 !== entry.shift) list.push(smap[entry.shift2]);
+      if(entry.shift2 && smap[entry.shift2] && entry.shift2!==entry.shift) list.push(smap[entry.shift2]);
       return list;
     }
-
     function cellBackgroundStyle(shifts){
       if(!shifts.length) return '';
-      if(shifts.length === 1){
-        const c = shifts[0].color;
-        return `background:${c}66;border-color:${c};`;
-      }
-      const c1 = shifts[0].color, c2 = shifts[1].color;
-      return `background:linear-gradient(180deg,${c1}73 0%,${c1}73 50%,${c2}73 50%,${c2}73 100%);border-color:${c1};`;
+      if(shifts.length===1) return `background:${shifts[0].color}66;border-color:${shifts[0].color};`;
+      return `background:linear-gradient(180deg,${shifts[0].color}73 0%,${shifts[0].color}73 50%,${shifts[1].color}73 50%,${shifts[1].color}73 100%);border-color:${shifts[0].color};`;
     }
 
     function switchTab(tab,btn){
-      ['cal','res','shifts','cfg'].forEach(t=>{
-        document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
-      });
+      ['cal','res','nom','shifts','cfg'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
       document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
       if(btn) btn.classList.add('active');
-      if(tab==='res') renderSummary();
+      if(tab==='res') renderResumenAnual();
+      if(tab==='nom'){
+        document.getElementById('nomYear').value = String(curYear);
+        document.getElementById('nomMonth').value = String(curMonth);
+        renderNomina();
+      }
       if(tab==='shifts') renderShifts();
       if(tab==='cfg') renderIconPreviews();
     }
 
     function changeMonth(delta){
-      curMonth += delta;
-      if(curMonth < 0){curMonth = 11; curYear--;}
-      if(curMonth > 11){curMonth = 0; curYear++;}
+      curMonth+=delta;
+      if(curMonth<0){curMonth=11;curYear--;}
+      if(curMonth>11){curMonth=0;curYear++;}
       renderCalendar();
     }
+    function changeYear(delta){curYear+=delta;renderResumenAnual();}
 
     function updateClipboardLabel(){
-      const el = document.getElementById('clipboardStatus');
-      if(!clipboardDay){
-        el.textContent = 'Portapapeles vacío';
-        return;
-      }
-      const parts = [clipboardDay.shift, clipboardDay.shift2].filter(Boolean);
-      el.textContent = `Copiado: ${parts.length ? parts.join('+') : 'vacío'}`;
+      const el=document.getElementById('clipboardStatus');
+      if(!clipboardDay){el.textContent='Portapapeles vacío';return;}
+      el.textContent='Copiado: '+([clipboardDay.shift,clipboardDay.shift2].filter(Boolean).join('+')||'vacío');
     }
-
-    function toggleBrush(){
-      brushOn = !brushOn;
-      if(brushOn) pasteMode = false;
-      syncToolButtons();
-      renderBrushPicker();
-    }
-    function togglePasteMode(){
-      if(!clipboardDay) return toast('Primero copia un día');
-      pasteMode = !pasteMode;
-      if(pasteMode) brushOn = false;
-      syncToolButtons();
-      renderBrushPicker();
-    }
+    function toggleBrush(){brushOn=!brushOn;if(brushOn){pasteMode=false;festMode=false;}syncToolButtons();renderBrushPicker();}
+    function togglePasteMode(){if(!clipboardDay)return toast('Primero copia un día');pasteMode=!pasteMode;if(pasteMode){brushOn=false;festMode=false;}syncToolButtons();renderBrushPicker();}
+    function toggleFestMode(){festMode=!festMode;if(festMode){brushOn=false;pasteMode=false;}syncToolButtons();renderBrushPicker();}
     function syncToolButtons(){
-      const b1 = document.getElementById('btnBrush');
-      const b2 = document.getElementById('btnPasteMode');
-      b1.textContent = `Pincel: ${brushOn ? 'ON' : 'OFF'}`;
-      b1.classList.toggle('active-tool', brushOn);
-      b2.textContent = `Pegar al tocar: ${pasteMode ? 'ON' : 'OFF'}`;
-      b2.classList.toggle('active-tool', pasteMode);
+      const b1=document.getElementById('btnBrush'), b2=document.getElementById('btnPasteMode'), b3=document.getElementById('btnFestMode');
+      b1.textContent=`Pincel: ${brushOn?'ON':'OFF'}`; b1.classList.toggle('active-tool',brushOn);
+      b2.textContent=`Pegar al tocar: ${pasteMode?'ON':'OFF'}`; b2.classList.toggle('active-tool',pasteMode);
+      b3.textContent=`Marcar festivo: ${festMode?'ON':'OFF'}`; b3.classList.toggle('active-tool',festMode);
     }
     function renderBrushPicker(){
-      const el = document.getElementById('brushPicker');
-      el.style.display = brushOn ? 'grid' : 'none';
+      const el=document.getElementById('brushPicker');
+      el.style.display=brushOn?'grid':'none';
       if(!brushOn) return;
-      el.innerHTML = state.shifts.map(s=>`
-        <button type="button" class="pick-btn ${brushCode===s.code?'selected':''}"
-          style="background:${s.color}55" onclick="brushCode='${s.code}';renderBrushPicker()">
-          ${escapeHtml(s.code)}
-        </button>
-      `).join('');
+      el.innerHTML=state.shifts.map(s=>`<button type="button" class="pick-btn ${brushCode===s.code?'selected':''}" style="background:${s.color}55" onclick="brushCode='${s.code}';renderBrushPicker()">${escapeHtml(s.code)}</button>`).join('');
     }
 
     function handleDayClick(key,d){
-      if(pasteMode && clipboardDay){
-        state.days[key] = {...clipboardDay};
-        saveState(); renderCalendar(); toast(`Pegado en día ${d}`);
+      if(festMode){
+        const prev = state.days[key] || {};
+        const nextFest = !isDayFestivo(curYear,curMonth,d);
+        state.days[key] = {...prev, festManual: isWeekendFestivo(curYear,curMonth,d) ? true : nextFest};
+        if(isWeekendFestivo(curYear,curMonth,d) && !nextFest){
+          toast('Sábado/domingo ya es festivo 48h');
+          return;
+        }
+        saveState(); renderCalendar(); toast(nextFest?`Festivo marcado (${d})`:`Festivo quitado (${d})`);
         return;
       }
+      if(pasteMode && clipboardDay){
+        state.days[key]={...clipboardDay}; saveState(); renderCalendar(); toast(`Pegado en día ${d}`); return;
+      }
       if(brushOn){
-        const prev = state.days[key] || {};
-        state.days[key] = {shift:brushCode, shift2:'', adj:prev.adj||0, note:prev.note||''};
-        saveState(); renderCalendar(); toast(`${brushCode} en día ${d}`);
-        return;
+        const prev=state.days[key]||{};
+        state.days[key]={shift:brushCode,shift2:'',adj:prev.adj||0,note:prev.note||'',festManual:prev.festManual||false};
+        saveState(); renderCalendar(); toast(`${brushCode} en día ${d}`); return;
       }
       openDayModal(key,d);
     }
 
-    function renderCalendar(){
-      const smap = shiftMap();
-      const first = new Date(curYear,curMonth,1);
-      const lastDay = new Date(curYear,curMonth+1,0).getDate();
-      const startDow = (first.getDay()+6)%7;
-      const monthName = first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
-      document.getElementById('monthTitle').textContent = monthName.charAt(0).toUpperCase()+monthName.slice(1);
-
-      let totalH=0, nightH=0;
-      const usedCodes = new Set();
-      const notes = [];
-      const grid = document.getElementById('calGrid');
-      grid.innerHTML = '';
-
-      for(let i=0;i<startDow;i++){
-        const empty = document.createElement('div');
-        empty.className = 'day empty';
-        grid.appendChild(empty);
-      }
-
+    function computeMonthStats(y,m){
+      const smap=shiftMap();
+      const lastDay=new Date(y,m+1,0).getDate();
+      let totalH=0, nightH=0, festH=0;
+      const usedCodes=new Set(), notes=[];
       for(let d=1;d<=lastDay;d++){
-        const key = dateKey(curYear,curMonth,d);
-        const entry = state.days[key] || {};
-        const shifts = getDayShifts(entry, smap);
-        const adj = Number(entry.adj || 0);
-        const note = (entry.note || '').trim();
+        const key=dateKey(y,m,d);
+        const entry=state.days[key]||{};
+        const shifts=getDayShifts(entry,smap);
+        const adj=Number(entry.adj||0);
+        const note=(entry.note||'').trim();
+        const fest=isDayFestivo(y,m,d);
 
-        if(shifts.length){
-          shifts.forEach(s=>{
-            usedCodes.add(s.code);
-            totalH += Number(s.hours || 0);
-            nightH += Number(s.night || 0);
-          });
-          totalH += adj;
-        }else if(adj){
-          totalH += adj;
+        let dayH=0, dayNight=0;
+        for(const s of shifts){
+          usedCodes.add(s.code);
+          dayH += Number(s.hours||0);
+          dayNight += Number(s.night||0);
         }
-        if(note || adj){
-          const lbls = shifts.map(s=>s.code).join('+');
-          notes.push(`${pad(d)}: ${lbls ? lbls+' ' : ''}${adj ? (adj>0?`+${adj}h`:`${adj}h`) : ''} ${note}`.trim());
-        }
+        dayH += adj;
+        totalH += dayH;
+        nightH += dayNight;
+        if(fest && dayH>0) festH += dayH;
+        if(note || adj) notes.push(`${pad(d)}: ${shifts.map(s=>s.code).join('+')} ${adj?(adj>0?`+${adj}h`:`${adj}h`):''} ${note}`.trim());
+      }
+      const extraH=Math.max(0, totalH - Number(state.baseHours||162));
+      return {totalH:roundH(totalH), extraH:roundH(extraH), nightH:roundH(nightH), festH:roundH(festH), usedCodes, notes, lastDay};
+    }
 
-        const cell = document.createElement('div');
-        cell.className = 'day';
-        cell.style.cssText = cellBackgroundStyle(shifts);
-        cell.onclick = ()=>handleDayClick(key,d);
-        cell.innerHTML = `
-          <div class="num">${d}</div>
+    function renderCalendar(){
+      const smap=shiftMap();
+      const first=new Date(curYear,curMonth,1);
+      const startDow=(first.getDay()+6)%7;
+      const stats=computeMonthStats(curYear,curMonth);
+      const monthName=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+      document.getElementById('monthTitle').textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
+      document.getElementById('monthSub').textContent=`${stats.totalH}h trabajadas · ${stats.extraH}h extra · ${stats.festH}h festivas`;
+      document.getElementById('kpiTotal').textContent=`${stats.totalH}h`;
+      document.getElementById('kpiExtra').textContent=`${stats.extraH}h`;
+      document.getElementById('kpiNight').textContent=`${stats.nightH}h`;
+
+      const grid=document.getElementById('calGrid');
+      grid.innerHTML='';
+      for(let i=0;i<startDow;i++){const e=document.createElement('div');e.className='day empty';grid.appendChild(e);}
+
+      for(let d=1;d<=stats.lastDay;d++){
+        const key=dateKey(curYear,curMonth,d);
+        const entry=state.days[key]||{};
+        const shifts=getDayShifts(entry,smap);
+        const adj=Number(entry.adj||0);
+        const note=(entry.note||'').trim();
+        const fest=isDayFestivo(curYear,curMonth,d);
+        const cell=document.createElement('div');
+        cell.className='day';
+        cell.style.cssText=cellBackgroundStyle(shifts)+(fest?';box-shadow:inset 0 0 0 2px var(--fest);':'');
+        cell.onclick=()=>handleDayClick(key,d);
+        cell.innerHTML=`
+          <div class="day-top">
+            <span class="num">${d}</span>
+            ${fest?'<span class="fest-pill">FEST</span>':''}
+          </div>
           <div class="day-content">
-            ${shifts.length ? `<div class="shift-stack">${shifts.map(s=>`<span class="shift-lbl" style="border-left:3px solid ${s.color}">${escapeHtml(s.code)}</span>`).join('')}</div>` : ''}
+            ${shifts.length?`<div class="shift-stack">${shifts.map(s=>`<span class="shift-lbl" style="border-left:3px solid ${s.color}">${escapeHtml(s.code)}</span>`).join('')}</div>`:''}
             <div class="meta-mini">
-              ${adj ? `<span class="adj-tag">${adj>0?'+'+adj:adj}h</span>` : ''}
-              ${note ? `<span class="note-dot"></span>` : ''}
+              ${adj?`<span class="adj-tag">${adj>0?'+'+adj:adj}h</span>`:''}
+              ${note?'<span class="note-dot"></span>':''}
             </div>
-            ${note ? `<div class="note-txt">${escapeHtml(note)}</div>` : ''}
+            ${note?`<div class="note-txt">${escapeHtml(note)}</div>`:''}
           </div>
         `;
         grid.appendChild(cell);
       }
 
-      const extraH = Math.max(0, totalH - Number(state.baseHours || 0));
-      document.getElementById('kpiTotal').textContent = `${roundH(totalH)}h`;
-      document.getElementById('kpiExtra').textContent = `${roundH(extraH)}h`;
-      document.getElementById('kpiNight').textContent = `${roundH(nightH)}h`;
-      document.getElementById('monthSub').textContent = `${roundH(totalH)}h trabajadas · ${roundH(extraH)}h extra`;
-
-      const orderedUsed = state.shifts.filter(s=>usedCodes.has(s.code));
-      const leg = document.getElementById('monthLegend');
-      leg.innerHTML = orderedUsed.length
+      const orderedUsed=state.shifts.filter(s=>stats.usedCodes.has(s.code));
+      document.getElementById('monthLegend').innerHTML=orderedUsed.length
         ? orderedUsed.map(s=>`<div class="leg-item"><span class="swatch" style="background:${s.color}"></span><strong>${s.code}</strong><span class="muted">${formatSchedule(s)}</span></div>`).join('')
         : '<span class="muted">Sin turnos asignados este mes.</span>';
-
-      document.getElementById('monthNotesList').innerHTML = notes.length
-        ? '<strong>Avisos / ajustes:</strong> ' + notes.map(escapeHtml).join(' · ')
-        : '';
+      document.getElementById('monthNotesList').innerHTML=stats.notes.length?'<strong>Avisos / ajustes:</strong> '+stats.notes.map(escapeHtml).join(' · '):'';
     }
 
-    function roundH(v){return Math.round(v*100)/100}
-    function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+    function renderResumenAnual(){
+      document.getElementById('yearTitle').textContent=`Resumen ${curYear}`;
+      let yearTotalH=0, yearExtraH=0;
+      const grid=document.getElementById('miniYearGrid');
+      grid.innerHTML='';
+      const smap=shiftMap();
+      for(let m=0;m<12;m++){
+        const st=computeMonthStats(curYear,m);
+        yearTotalH+=st.totalH; yearExtraH+=st.extraH;
+        const first=new Date(curYear,m,1);
+        const startDow=(first.getDay()+6)%7;
+        const mName=first.toLocaleDateString('es-ES',{month:'short'}).toUpperCase();
+        const card=document.createElement('div');
+        card.className='mini-card';
+        card.onclick=()=>{curMonth=m;switchTab('cal',document.querySelector('.nav button[data-tab="cal"]'));renderCalendar();};
+        let cells='';
+        for(let i=0;i<startDow;i++) cells+='<div class="mini-cell" style="background:transparent"></div>';
+        for(let d=1;d<=st.lastDay;d++){
+          const entry=state.days[dateKey(curYear,m,d)]||{};
+          const shifts=getDayShifts(entry,smap);
+          const fest=isDayFestivo(curYear,m,d);
+          const bg=shifts.length?shifts[0].color+'66':'#f1f5f9';
+          cells+=`<div class="mini-cell ${fest?'fest':''}" style="background:${bg}">${d}</div>`;
+        }
+        card.innerHTML=`
+          <div class="between"><strong>${mName}</strong><span class="muted">${roundH(st.totalH)}h (${st.extraH>0?'+'+st.extraH+'h':'0h'})</span></div>
+          <div class="mini-grid">${cells}</div>
+        `;
+        grid.appendChild(card);
+      }
+      document.getElementById('yearSub').textContent=`Total año: ${roundH(yearTotalH)}h · Extras: ${roundH(yearExtraH)}h`;
+    }
+
+    function initNominaSelectors(){
+      const sel=document.getElementById('nomMonth');
+      const names=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      sel.innerHTML=names.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+    }
+    function getMonthPayrollData(y,m){
+      const mk=monthKey(y,m);
+      if(!state.payrollMonths[mk]){
+        state.payrollMonths[mk]={armedHours:0,extraOverride:'',irpfPct:16,extras:[],real:null};
+      }
+      return state.payrollMonths[mk];
+    }
+    function saveNomInputs(){
+      const y=Number(document.getElementById('nomYear').value);
+      const m=Number(document.getElementById('nomMonth').value);
+      const d=getMonthPayrollData(y,m);
+      d.armedHours=Number(document.getElementById('nomArmedHours').value||0);
+      d.extraOverride=document.getElementById('nomExtraOverride').value;
+      d.irpfPct=Number(document.getElementById('nomIrpfPct').value||16);
+      saveState(); renderNomina();
+    }
+    function addExtraConcept(){
+      const concept=document.getElementById('extraConcept').value.trim();
+      const amount=Number(document.getElementById('extraAmount').value||0);
+      if(!concept || !amount) return toast('Indica concepto e importe');
+      const y=Number(document.getElementById('nomYear').value);
+      const m=Number(document.getElementById('nomMonth').value);
+      const d=getMonthPayrollData(y,m);
+      d.extras.push({concept,amount});
+      document.getElementById('extraConcept').value='';
+      document.getElementById('extraAmount').value='';
+      saveState(); renderNomina(); toast('Concepto añadido');
+    }
+    function removeExtraConcept(idx){
+      const y=Number(document.getElementById('nomYear').value);
+      const m=Number(document.getElementById('nomMonth').value);
+      const d=getMonthPayrollData(y,m);
+      d.extras.splice(idx,1);
+      saveState(); renderNomina();
+    }
+    function saveRealPayroll(){
+      const y=Number(document.getElementById('nomYear').value);
+      const m=Number(document.getElementById('nomMonth').value);
+      const d=getMonthPayrollData(y,m);
+      const bruto=Number(document.getElementById('realBruto').value||0);
+      const irpf=Number(document.getElementById('realIrpf').value||0);
+      const ss=Number(document.getElementById('realSs').value||0);
+      if(!bruto) return toast('Pon el bruto real');
+      d.real={bruto,irpf,ss};
+      saveState(); renderNomina(); toast('Nómina real guardada');
+    }
+    function clearRealPayroll(){
+      const y=Number(document.getElementById('nomYear').value);
+      const m=Number(document.getElementById('nomMonth').value);
+      const d=getMonthPayrollData(y,m);
+      d.real=null;
+      saveState(); renderNomina(); toast('Nómina real borrada');
+    }
+
+    function computeMonthPayroll(y,m){
+      const rates=getRatesForYear(y);
+      const st=computeMonthStats(y,m);
+      const p=getMonthPayrollData(y,m);
+      const extraHours=(p.extraOverride!=='' && p.extraOverride!==undefined)?Number(p.extraOverride):st.extraH;
+      const armedImp=roundH((p.armedHours||0)*rates.peligrosidadVar);
+      const extraImp=roundH(extraHours*rates.extraHora);
+      const jefeImp=roundH(extraHours*rates.extraJefeEquipo);
+      const festImp=roundH(st.festH*rates.festivoHora);
+      const noctImp=roundH(st.nightH*rates.nocturnidadHora);
+      const extrasSum=roundH((p.extras||[]).reduce((a,b)=>a+Number(b.amount||0),0));
+      const pagaExtraImp=EXTRA_PAY_MONTHS.has(m)?rates.pagaExtra:0;
+
+      const brutoEst=roundH(rates.fijos+armedImp+extraImp+jefeImp+festImp+noctImp+extrasSum+pagaExtraImp);
+      const ssEst=roundH(brutoEst*0.0645); // aprox SS+MEI+desempleo+formación
+      const irpfEst=roundH(brutoEst*((p.irpfPct??16)/100));
+      const netoEst=roundH(brutoEst-ssEst-irpfEst);
+
+      return {
+        rates,st,p,extraHours,armedImp,extraImp,jefeImp,festImp,noctImp,extrasSum,pagaExtraImp,
+        brutoEst,ssEst,irpfEst,netoEst,
+        brutoFinal:p.real?p.real.bruto:brutoEst,
+        irpfFinal:p.real?p.real.irpf:irpfEst,
+        ssFinal:p.real?p.real.ss:ssEst,
+        isReal:Boolean(p.real)
+      };
+    }
+
+    function renderNomina(){
+      const y=Number(document.getElementById('nomYear').value);
+      const m=Number(document.getElementById('nomMonth').value);
+      const c=computeMonthPayroll(y,m);
+      document.getElementById('nomRateInfo').textContent=y>=2027?`Tarifas ${y} con subida +3,5% (x${c.rates.mult.toFixed(4)})`:`Tarifas ${y} (base nómina)`;
+      document.getElementById('nomArmedHours').value=c.p.armedHours||0;
+      document.getElementById('nomExtraOverride').value=c.p.extraOverride??'';
+      document.getElementById('nomIrpfPct').value=c.p.irpfPct??16;
+
+      document.getElementById('nomBruto').textContent=eur(c.brutoEst);
+      document.getElementById('nomIrpf').textContent=eur(c.irpfEst);
+      document.getElementById('nomNeto').textContent=eur(c.netoEst);
+
+      document.getElementById('nomBreakdown').innerHTML=`
+        <table class="nom-table">
+          <tr><td>Complementos fijos</td><td class="num">${eur(c.rates.fijos)}</td></tr>
+          <tr><td>Peligrosidad variable (${c.p.armedHours||0}h × ${c.rates.peligrosidadVar} €)</td><td class="num">${eur(c.armedImp)}</td></tr>
+          <tr><td>Horas extras (${c.extraHours}h × ${c.rates.extraHora} €)</td><td class="num">${eur(c.extraImp)}</td></tr>
+          <tr><td>H. extras jefe equipo (${c.extraHours}h × ${c.rates.extraJefeEquipo} €)</td><td class="num">${eur(c.jefeImp)}</td></tr>
+          <tr><td>Festivos (${c.st.festH}h × ${c.rates.festivoHora} €)</td><td class="num">${eur(c.festImp)}</td></tr>
+          <tr><td>Nocturnidad (${c.st.nightH}h × ${c.rates.nocturnidadHora} €)</td><td class="num">${eur(c.noctImp)}</td></tr>
+          <tr><td>Conceptos extra añadidos</td><td class="num">${eur(c.extrasSum)}</td></tr>
+          <tr><td>Paga extra (Mar/Jun/Dic)</td><td class="num">${eur(c.pagaExtraImp)}</td></tr>
+        </table>
+      `;
+
+      document.getElementById('extraConceptsList').innerHTML=(c.p.extras||[]).length
+        ? c.p.extras.map((it,idx)=>`<div class="extra-item"><span><strong>${escapeHtml(it.concept)}</strong></span><div class="row"><strong>${eur(it.amount)}</strong><button class="sm" onclick="removeExtraConcept(${idx})">✕</button></div></div>`).join('')
+        : '<div class="muted">Sin conceptos extra en este mes.</div>';
+
+      document.getElementById('realBruto').value=c.p.real?c.p.real.bruto:'';
+      document.getElementById('realIrpf').value=c.p.real?c.p.real.irpf:'';
+      document.getElementById('realSs').value=c.p.real?c.p.real.ss:'';
+      document.getElementById('realStatus').textContent=c.p.real?'Cargada nómina real':'Usando estimación';
+
+      renderCertificado(y);
+    }
+
+    function renderCertificado(y){
+      const names=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      let sumBruto=0, sumIrpf=0, sumSs=0, realCount=0;
+      const rows=names.map((n,m)=>{
+        const c=computeMonthPayroll(y,m);
+        sumBruto+=c.brutoFinal; sumIrpf+=c.irpfFinal; sumSs+=c.ssFinal;
+        if(c.isReal) realCount++;
+        return `<tr><td>${n} ${EXTRA_PAY_MONTHS.has(m)?'(+Extra)':''}</td><td>${c.isReal?'Real':'Est.'}</td><td class="num">${eur(c.brutoFinal)}</td><td class="num">${eur(c.irpfFinal)}</td></tr>`;
+      }).join('');
+      const pctEff = sumBruto>0 ? ((sumIrpf/sumBruto)*100).toFixed(2) : '0.00';
+      document.getElementById('certSummary').innerHTML=`
+        <div class="kpi"><div class="lbl">Bruto anual ${y}</div><div class="val">${eur(sumBruto)}</div></div>
+        <div class="kpi"><div class="lbl">IRPF retenido</div><div class="val" style="color:var(--danger)">${eur(sumIrpf)}</div></div>
+        <div class="kpi"><div class="lbl">% Efectivo (${realCount}/12 real)</div><div class="val" style="color:var(--blue)">${pctEff}%</div></div>
+      `;
+      document.getElementById('certTableWrap').innerHTML=`
+        <table class="nom-table">
+          <thead><tr><th>Mes</th><th>Tipo</th><th class="num">Bruto</th><th class="num">IRPF</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr><th>Total</th><th></th><th class="num">${eur(sumBruto)}</th><th class="num">${eur(sumIrpf)}</th></tr></tfoot>
+        </table>
+      `;
+    }
 
     function renderModalPickers(){
-      const p1 = document.getElementById('picker1');
-      const p2 = document.getElementById('picker2');
-      p1.innerHTML =
-        `<button type="button" class="pick-btn ${modalShift1===''?'selected':''}" onclick="modalShift1='';renderModalPickers()">Vacío</button>` +
-        state.shifts.map(s=>`
-          <button type="button" class="pick-btn ${modalShift1===s.code?'selected':''}"
-            style="background:${s.color}55" onclick="modalShift1='${s.code}';renderModalPickers()">
-            ${escapeHtml(s.code)}
-          </button>
-        `).join('');
-
-      p2.innerHTML =
-        `<button type="button" class="pick-btn ${modalShift2===''?'selected':''}" onclick="modalShift2='';renderModalPickers()">Ninguno</button>` +
-        state.shifts.map(s=>`
-          <button type="button" class="pick-btn ${modalShift2===s.code?'selected':''}"
-            style="background:${s.color}55" onclick="modalShift2='${s.code}';renderModalPickers()">
-            ${escapeHtml(s.code)}
-          </button>
-        `).join('');
+      const p1=document.getElementById('picker1'), p2=document.getElementById('picker2');
+      p1.innerHTML=`<button type="button" class="pick-btn ${modalShift1===''?'selected':''}" onclick="modalShift1='';renderModalPickers()">Vacío</button>`+
+        state.shifts.map(s=>`<button type="button" class="pick-btn ${modalShift1===s.code?'selected':''}" style="background:${s.color}55" onclick="modalShift1='${s.code}';renderModalPickers()">${escapeHtml(s.code)}</button>`).join('');
+      p2.innerHTML=`<button type="button" class="pick-btn ${modalShift2===''?'selected':''}" onclick="modalShift2='';renderModalPickers()">Ninguno</button>`+
+        state.shifts.map(s=>`<button type="button" class="pick-btn ${modalShift2===s.code?'selected':''}" style="background:${s.color}55" onclick="modalShift2='${s.code}';renderModalPickers()">${escapeHtml(s.code)}</button>`).join('');
     }
-
     function openDayModal(key,d){
-      activeKey = key;
-      const entry = state.days[key] || {};
-      document.getElementById('modalTitle').textContent = `Día ${d}/${curMonth+1}/${curYear}`;
-      modalShift1 = entry.shift || '';
-      modalShift2 = entry.shift2 || '';
+      activeKey=key; const entry=state.days[key]||{};
+      document.getElementById('modalTitle').textContent=`Día ${d}/${curMonth+1}/${curYear}`;
+      document.getElementById('dayFestManual').checked=isDayFestivo(curYear,curMonth,d);
+      modalShift1=entry.shift||''; modalShift2=entry.shift2||'';
       renderModalPickers();
-      document.getElementById('dayAdj').value = entry.adj ?? 0;
-      document.getElementById('dayNote').value = entry.note ?? '';
+      document.getElementById('dayAdj').value=entry.adj??0;
+      document.getElementById('dayNote').value=entry.note??'';
       document.getElementById('dayModal').classList.add('open');
     }
     function closeModal(){document.getElementById('dayModal').classList.remove('open');}
     function copyActiveDay(){
-      if(!activeKey) return;
-      const shift = modalShift1;
-      const shift2 = modalShift2 === shift ? '' : modalShift2;
-      const adj = Number(document.getElementById('dayAdj').value || 0);
-      const note = document.getElementById('dayNote').value.trim();
-      clipboardDay = {shift,shift2,adj,note};
-      updateClipboardLabel();
-      toast('Día copiado');
+      if(!activeKey)return;
+      clipboardDay={shift:modalShift1,shift2:modalShift2===modalShift1?'':modalShift2,adj:Number(document.getElementById('dayAdj').value||0),note:document.getElementById('dayNote').value.trim(),festManual:document.getElementById('dayFestManual').checked};
+      updateClipboardLabel(); toast('Día copiado');
     }
     function pasteIntoActiveDay(){
-      if(!clipboardDay) return toast('No hay nada copiado');
-      modalShift1 = clipboardDay.shift || '';
-      modalShift2 = clipboardDay.shift2 || '';
-      document.getElementById('dayAdj').value = clipboardDay.adj ?? 0;
-      document.getElementById('dayNote').value = clipboardDay.note ?? '';
-      renderModalPickers();
-      toast('Pegado en el modal');
+      if(!clipboardDay)return toast('No hay nada copiado');
+      modalShift1=clipboardDay.shift||''; modalShift2=clipboardDay.shift2||'';
+      document.getElementById('dayAdj').value=clipboardDay.adj??0;
+      document.getElementById('dayNote').value=clipboardDay.note??'';
+      document.getElementById('dayFestManual').checked=Boolean(clipboardDay.festManual);
+      renderModalPickers(); toast('Pegado');
     }
-    function bumpAdj(delta){
-      const el = document.getElementById('dayAdj');
-      el.value = roundH((Number(el.value)||0) + delta);
-    }
-    function setAdj(val){document.getElementById('dayAdj').value = val;}
+    function bumpAdj(delta){const el=document.getElementById('dayAdj');el.value=roundH((Number(el.value)||0)+delta);}
+    function setAdj(v){document.getElementById('dayAdj').value=v;}
     function saveDay(){
-      if(!activeKey) return;
-      const shift = modalShift1;
-      let shift2 = modalShift2;
-      if(shift2 === shift) shift2 = '';
-      const adj = Number(document.getElementById('dayAdj').value || 0);
-      const note = document.getElementById('dayNote').value.trim();
-      if(!shift && !shift2 && !adj && !note) delete state.days[activeKey];
-      else state.days[activeKey] = {shift,shift2,adj,note};
+      if(!activeKey)return;
+      const shift=modalShift1;
+      let shift2=modalShift2; if(shift2===shift) shift2='';
+      const adj=Number(document.getElementById('dayAdj').value||0);
+      const note=document.getElementById('dayNote').value.trim();
+      const festManual=document.getElementById('dayFestManual').checked;
+      if(!shift&&!shift2&&!adj&&!note&&!festManual) delete state.days[activeKey];
+      else state.days[activeKey]={shift,shift2,adj,note,festManual};
       saveState(); closeModal(); renderCalendar(); toast('Día guardado');
     }
-    function clearDay(){
-      if(!activeKey) return;
-      delete state.days[activeKey];
-      saveState(); closeModal(); renderCalendar(); toast('Día limpiado');
-    }
-
-    function renderSummary(){
-      const smap = shiftMap();
-      const prefix = `${curYear}-${pad(curMonth+1)}-`;
-      const counts = {};
-      let adjSum = 0, notesCount = 0;
-      Object.entries(state.days).forEach(([k,v])=>{
-        if(!k.startsWith(prefix)) return;
-        getDayShifts(v, smap).forEach(s=>{ counts[s.code] = (counts[s.code]||0)+1; });
-        if(v.adj) adjSum += Number(v.adj);
-        if(v.note) notesCount++;
-      });
-      const rows = state.shifts.filter(s=>counts[s.code]).map(s=>`<li><strong>${s.code}</strong> (${formatSchedule(s)}): ${counts[s.code]}</li>`);
-      document.getElementById('summaryBody').innerHTML = `
-        <ul>${rows.join('') || '<li>Sin turnos este mes</li>'}</ul>
-        <p>Ajustes acumulados: <strong>${adjSum>0?'+'+adjSum:adjSum}h</strong> · Avisos: <strong>${notesCount}</strong></p>
-      `;
-    }
+    function clearDay(){if(!activeKey)return;delete state.days[activeKey];saveState();closeModal();renderCalendar();toast('Día limpiado');}
 
     function renderShifts(){
-      const el = document.getElementById('shiftsList');
-      el.innerHTML = state.shifts.map((s,i)=>`
+      document.getElementById('shiftsList').innerHTML=state.shifts.map((s,i)=>`
         <div class="shift-row">
-          <div class="row">
-            <span class="swatch" style="background:${s.color}"></span>
-            <strong>${s.code}</strong>
-            <span class="muted">${formatSchedule(s)} · ${s.hours}h · noct ${s.night}h</span>
-          </div>
+          <div class="row"><span class="swatch" style="background:${s.color}"></span><strong>${s.code}</strong><span class="muted">${formatSchedule(s)} · ${s.hours}h · noct ${s.night}h</span></div>
           <div class="row">
             <button class="sm" onclick="openShiftModal(${i})">Editar</button>
             <button class="sm" onclick="moveShift(${i},-1)" ${i===0?'disabled':''}>▲</button>
@@ -762,262 +935,84 @@
       `).join('');
     }
     function openShiftModal(i){
-      editingShiftIdx = i;
-      const s = state.shifts[i];
-      document.getElementById('shiftModalTitle').textContent = `Editar turno ${s.code}`;
-      document.getElementById('editCode').value = s.code;
-      document.getElementById('editHours').value = s.hours;
-      document.getElementById('editStart').value = s.start || '';
-      document.getElementById('editEnd').value = s.end || '';
-      document.getElementById('editNight').value = s.night || 0;
-      document.getElementById('editColor').value = s.color || '#2563eb';
-      document.getElementById('editAutoCalc').checked = Boolean(s.start && s.end && s.code !== 'L');
+      editingShiftIdx=i; const s=state.shifts[i];
+      document.getElementById('shiftModalTitle').textContent=`Editar turno ${s.code}`;
+      document.getElementById('editCode').value=s.code; document.getElementById('editHours').value=s.hours;
+      document.getElementById('editStart').value=s.start||''; document.getElementById('editEnd').value=s.end||'';
+      document.getElementById('editNight').value=s.night||0; document.getElementById('editColor').value=s.color||'#2563eb';
+      document.getElementById('editAutoCalc').checked=Boolean(s.start&&s.end&&s.code!=='L');
       document.getElementById('shiftModal').classList.add('open');
     }
     function closeShiftModal(){document.getElementById('shiftModal').classList.remove('open');}
     function saveEditedShift(){
-      if(editingShiftIdx === null) return;
-      const old = state.shifts[editingShiftIdx];
-      const code = document.getElementById('editCode').value.trim().toUpperCase() || old.code;
-      let color = document.getElementById('editColor').value;
-      if(code === 'L') color = FREE_GREEN;
-      state.shifts[editingShiftIdx] = {
-        code,
-        hours: Number(document.getElementById('editHours').value || 0),
-        start: document.getElementById('editStart').value,
-        end: document.getElementById('editEnd').value,
-        night: Number(document.getElementById('editNight').value || 0),
-        color
-      };
-      if(old.code !== code){
-        Object.values(state.days).forEach(d=>{
-          if(d.shift === old.code) d.shift = code;
-          if(d.shift2 === old.code) d.shift2 = code;
-        });
-      }
+      if(editingShiftIdx===null)return;
+      const old=state.shifts[editingShiftIdx];
+      const code=document.getElementById('editCode').value.trim().toUpperCase()||old.code;
+      const color=code==='L'?FREE_GREEN:document.getElementById('editColor').value;
+      state.shifts[editingShiftIdx]={code,hours:Number(document.getElementById('editHours').value||0),start:document.getElementById('editStart').value,end:document.getElementById('editEnd').value,night:Number(document.getElementById('editNight').value||0),color};
+      if(old.code!==code) Object.values(state.days).forEach(d=>{if(d.shift===old.code)d.shift=code;if(d.shift2===old.code)d.shift2=code;});
       saveState(); closeShiftModal(); renderShifts(); renderCalendar(); toast('Turno actualizado');
     }
-    function moveShift(i,dir){
-      const j = i+dir;
-      if(j<0||j>=state.shifts.length) return;
-      [state.shifts[i],state.shifts[j]] = [state.shifts[j],state.shifts[i]];
-      saveState(); renderShifts(); renderCalendar();
-    }
+    function moveShift(i,dir){const j=i+dir;if(j<0||j>=state.shifts.length)return;[state.shifts[i],state.shifts[j]]=[state.shifts[j],state.shifts[i]];saveState();renderShifts();renderCalendar();}
     function addShift(){
-      const code = document.getElementById('newCode').value.trim().toUpperCase();
-      if(!code) return toast('Pon un código');
-      let color = document.getElementById('newColor').value;
-      if(code !== 'L' && color.toLowerCase() === FREE_GREEN) color = '#0d9488';
-      state.shifts.push({
-        code,
-        hours: Number(document.getElementById('newHours').value || 0),
-        start: document.getElementById('newStart').value,
-        end: document.getElementById('newEnd').value,
-        night: Number(document.getElementById('newNight').value || 0),
-        color
-      });
+      const code=document.getElementById('newCode').value.trim().toUpperCase();
+      if(!code)return toast('Pon un código');
+      state.shifts.push({code,hours:Number(document.getElementById('newHours').value||0),start:document.getElementById('newStart').value,end:document.getElementById('newEnd').value,night:Number(document.getElementById('newNight').value||0),color:code==='L'?FREE_GREEN:document.getElementById('newColor').value});
       saveState(); renderShifts(); toast('Turno añadido');
     }
 
-    function saveSettings(){
-      state.baseHours = Number(document.getElementById('baseHours').value || 162);
-      saveState(); renderCalendar(); toast('Ajuste guardado');
-    }
-
+    function saveSettings(){state.baseHours=Number(document.getElementById('baseHours').value||162);saveState();renderCalendar();toast('Ajuste guardado');}
     function exportJson(){
-      const payload = JSON.stringify({
-        exportedAt: new Date().toISOString(),
-        baseHours: state.baseHours,
-        shifts: state.shifts,
-        days: state.days
-      }, null, 2);
-      const blob = new Blob([payload], {type:'application/json'});
-      const file = new File([blob], 'cuadrante-backup.json', {type:'application/json'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){
-        navigator.share({files:[file], title:'Copia cuadrante JSON'}).catch(()=>{});
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'cuadrante-backup.json';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 4000);
-      toast('JSON exportado');
+      const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),baseHours:state.baseHours,shifts:state.shifts,days:state.days,payrollMonths:state.payrollMonths},null,2)],{type:'application/json'});
+      const file=new File([blob],'cuadrante-backup.json',{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Backup cuadrante'}).catch(()=>{});return;}
+      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cuadrante-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     }
-
     function importJson(ev){
-      const file = ev.target.files && ev.target.files[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = ()=>{
-        try{
-          const parsed = JSON.parse(String(reader.result || ''));
-          if(!parsed || typeof parsed !== 'object') throw new Error('JSON inválido');
-          state = {
-            baseHours: parsed.baseHours ?? state.baseHours ?? 162,
-            shifts: Array.isArray(parsed.shifts) && parsed.shifts.length ? parsed.shifts : state.shifts,
-            days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {}
-          };
-          if(!state.shifts.some(s=>s.code==='L')){
-            state.shifts.unshift({code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN});
-          }
-          saveState();
-          document.getElementById('baseHours').value = state.baseHours;
-          renderCalendar();
-          renderShifts();
-          toast('JSON importado');
-        }catch(e){
-          toast('Error al importar JSON');
-        }
-        ev.target.value = '';
-      };
-      reader.readAsText(file);
+      const f=ev.target.files&&ev.target.files[0];if(!f)return;
+      const r=new FileReader();
+      r.onload=()=>{try{const p=JSON.parse(String(r.result||''));state={baseHours:p.baseHours??162,shifts:Array.isArray(p.shifts)&&p.shifts.length?p.shifts:state.shifts,days:p.days||{},payrollMonths:p.payrollMonths||{}};saveState();renderCalendar();renderShifts();toast('JSON importado');}catch(e){toast('Error al importar');}ev.target.value='';};
+      r.readAsText(f);
     }
 
     function drawIconCanvas(size){
-      const cv = document.createElement('canvas');
-      cv.width = size; cv.height = size;
-      const ctx = cv.getContext('2d');
-      const g = ctx.createLinearGradient(0,0,size,size);
-      g.addColorStop(0,'#2563eb'); g.addColorStop(1,'#0f172a');
-      ctx.fillStyle = g; ctx.fillRect(0,0,size,size);
-
-      const p = size*0.16, w = size*0.68, h = size*0.66, r = size*0.12;
-      ctx.fillStyle = '#ffffff';
-      roundRectPath(ctx,p,size*0.2,w,h,r); ctx.fill();
-
-      ctx.fillStyle = '#1d4ed8';
-      roundRectPath(ctx,p,size*0.2,w,size*0.18,r); ctx.fill();
-
-      const cols = ['#facc15','#3b82f6',FREE_GREEN,'#fb923c','#6366f1','#a855f7'];
-      const cw = size*0.17, ch = size*0.12, gap = size*0.045;
-      for(let row=0;row<2;row++){
-        for(let col=0;col<3;col++){
-          ctx.fillStyle = cols[row*3+col];
-          roundRectPath(ctx, p+gap + col*(cw+gap), size*0.44 + row*(ch+gap), cw, ch, size*0.03);
-          ctx.fill();
-        }
-      }
+      const cv=document.createElement('canvas');cv.width=size;cv.height=size;const ctx=cv.getContext('2d');
+      const g=ctx.createLinearGradient(0,0,size,size);g.addColorStop(0,'#2563eb');g.addColorStop(1,'#0f172a');
+      ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
+      ctx.fillStyle='#fff';ctx.fillRect(size*.16,size*.2,size*.68,size*.66);
+      ctx.fillStyle='#1d4ed8';ctx.fillRect(size*.16,size*.2,size*.68,size*.18);
       return cv;
     }
-    function roundRectPath(ctx,x,y,w,h,r){
-      ctx.beginPath();
-      ctx.moveTo(x+r,y);
-      ctx.arcTo(x+w,y,x+w,y+h,r);
-      ctx.arcTo(x+w,y+h,x,y+h,r);
-      ctx.arcTo(x,y+h,x,y,r);
-      ctx.arcTo(x,y,x+w,y,r);
-      ctx.closePath();
-    }
-    function renderIconPreviews(){
-      document.getElementById('preview180').src = drawIconCanvas(180).toDataURL('image/png');
-      document.getElementById('preview512').src = drawIconCanvas(512).toDataURL('image/png');
-    }
-    function downloadIcon(size,filename){
-      const cv = drawIconCanvas(size);
-      cv.toBlob(blob=>{
-        if(!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),4000);
-        toast(`Descargando ${filename}`);
-      },'image/png');
-    }
+    function renderIconPreviews(){document.getElementById('preview180').src=drawIconCanvas(180).toDataURL('image/png');document.getElementById('preview512').src=drawIconCanvas(512).toDataURL('image/png');}
+    function downloadIcon(size,fn){drawIconCanvas(size).toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);},'image/png');}
 
     function exportImage(){
-      const smap = shiftMap();
-      const first = new Date(curYear,curMonth,1);
-      const lastDay = new Date(curYear,curMonth+1,0).getDate();
-      const startDow = (first.getDay()+6)%7;
-      const totalRows = Math.ceil((startDow + lastDay) / 7);
-      const cellW = (1080-96)/7, cellH = 148;
-      const gridBottom = 170 + totalRows * cellH;
-
-      const usedCodes = new Set();
+      const smap=shiftMap(), first=new Date(curYear,curMonth,1), lastDay=new Date(curYear,curMonth+1,0).getDate(), startDow=(first.getDay()+6)%7;
+      const totalRows=Math.ceil((startDow+lastDay)/7), cellW=(1080-96)/7, cellH=148, gridBottom=170+totalRows*cellH;
+      const usedCodes=new Set();
+      for(let d=1;d<=lastDay;d++) getDayShifts(state.days[dateKey(curYear,curMonth,d)]||{},smap).forEach(s=>usedCodes.add(s.code));
+      const legendShifts=state.shifts.filter(s=>usedCodes.has(s.code));
+      const cv=document.createElement('canvas');cv.width=1080;cv.height=Math.max(1200,gridBottom+120+Math.ceil(legendShifts.length/2)*54);
+      const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle='#0f172a';ctx.font='bold 42px system-ui';ctx.fillText(document.getElementById('monthTitle').textContent,48,80);
+      ctx.fillStyle='#475569';ctx.font='26px system-ui';ctx.fillText(document.getElementById('monthSub').textContent,48,124);
       for(let d=1;d<=lastDay;d++){
-        const entry = state.days[dateKey(curYear,curMonth,d)] || {};
-        getDayShifts(entry, smap).forEach(s=>usedCodes.add(s.code));
+        const idx=startDow+d-1,x=48+(idx%7)*cellW,y=170+Math.floor(idx/7)*cellH;
+        const entry=state.days[dateKey(curYear,curMonth,d)]||{};const shifts=getDayShifts(entry,smap);
+        if(shifts.length===1){ctx.fillStyle=shifts[0].color+'66';ctx.fillRect(x+4,y+4,cellW-8,cellH-8);}
+        else if(shifts.length>=2){ctx.fillStyle=shifts[0].color+'73';ctx.fillRect(x+4,y+4,cellW-8,(cellH-8)/2);ctx.fillStyle=shifts[1].color+'73';ctx.fillRect(x+4,y+4+(cellH-8)/2,cellW-8,(cellH-8)/2);}
+        ctx.strokeStyle=isDayFestivo(curYear,curMonth,d)?'#f59e0b':'#cbd5e1';ctx.lineWidth=isDayFestivo(curYear,curMonth,d)?5:2;ctx.strokeRect(x+3,y+3,cellW-6,cellH-6);
+        ctx.fillStyle='#0f172a';ctx.font='bold 24px system-ui';ctx.fillText(String(d),x+14,y+36);
+        if(shifts.length){ctx.font='bold 26px system-ui';ctx.fillText(shifts.map(s=>s.code).join(' / '),x+14,y+76);}
+        if(entry.note){ctx.font='18px system-ui';ctx.fillText(entry.note.slice(0,16),x+14,y+118);}
       }
-      const legendShifts = state.shifts.filter(s=>usedCodes.has(s.code));
-      const legRows = Math.max(1, Math.ceil(legendShifts.length / 2));
-      const canvasH = Math.max(1200, gridBottom + 90 + legRows * 54);
-
-      const cv = document.createElement('canvas');
-      cv.width = 1080; cv.height = canvasH;
-      const ctx = cv.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,cv.width,cv.height);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 42px system-ui';
-      ctx.fillText(document.getElementById('monthTitle').textContent, 48, 80);
-      ctx.fillStyle = '#475569'; ctx.font = '26px system-ui';
-      ctx.fillText(document.getElementById('monthSub').textContent, 48, 124);
-
-      for(let d=1;d<=lastDay;d++){
-        const idx = startDow + d - 1;
-        const col = idx%7, row = Math.floor(idx/7);
-        const x = 48 + col*cellW, y = 170 + row*cellH;
-        const key = dateKey(curYear,curMonth,d);
-        const entry = state.days[key] || {};
-        const shifts = getDayShifts(entry, smap);
-
-        if(shifts.length === 1){
-          ctx.fillStyle = shifts[0].color+'66';
-          ctx.fillRect(x+4,y+4,cellW-8,cellH-8);
-        }else if(shifts.length >= 2){
-          ctx.fillStyle = shifts[0].color+'73';
-          ctx.fillRect(x+4,y+4,cellW-8,(cellH-8)/2);
-          ctx.fillStyle = shifts[1].color+'73';
-          ctx.fillRect(x+4,y+4+(cellH-8)/2,cellW-8,(cellH-8)/2);
-        }
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-        ctx.strokeRect(x+3,y+3,cellW-6,cellH-6);
-
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px system-ui';
-        ctx.fillText(String(d), x+14, y+36);
-        if(shifts.length){
-          ctx.font = 'bold 26px system-ui';
-          ctx.fillText(shifts.map(s=>s.code).join(' / '), x+14, y+76);
-        }
-        if(entry.note){
-          ctx.fillStyle = '#0f172a'; ctx.font = '18px system-ui';
-          ctx.fillText(entry.note.slice(0,16), x+14, y+118);
-        }
-      }
-
-      const legY = gridBottom + 44;
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px system-ui';
-      ctx.fillText('Leyenda de turnos', 48, legY);
-
-      const colW = (1080 - 96) / 2;
-      legendShifts.forEach((s, i)=>{
-        const c = i % 2;
-        const r = Math.floor(i / 2);
-        const lx = 48 + c * colW;
-        const ly = legY + 24 + r * 50;
-        ctx.fillStyle = s.color;
-        ctx.fillRect(lx, ly, 26, 26);
-        ctx.strokeStyle = 'rgba(15,23,42,.2)'; ctx.lineWidth = 1.5;
-        ctx.strokeRect(lx, ly, 26, 26);
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 23px system-ui';
-        ctx.fillText(`${s.code}  ${formatSchedule(s)}`, lx + 38, ly + 21);
-      });
-
-      cv.toBlob(blob=>{
-        if(!blob) return;
-        const file = new File([blob],'cuadrante.png',{type:'image/png'});
-        if(navigator.canShare && navigator.canShare({files:[file]})){
-          navigator.share({files:[file],title:'Cuadrante de Turnos'}).catch(()=>{});
-        }else{
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = 'cuadrante.png'; a.click();
-          setTimeout(()=>URL.revokeObjectURL(url),4000);
-        }
-      },'image/png');
+      const legY=gridBottom+44;ctx.fillStyle='#0f172a';ctx.font='bold 26px system-ui';ctx.fillText('Leyenda de turnos',48,legY);
+      legendShifts.forEach((s,i)=>{const lx=48+(i%2)*492,ly=legY+24+Math.floor(i/2)*50;ctx.fillStyle=s.color;ctx.fillRect(lx,ly,26,26);ctx.fillStyle='#0f172a';ctx.font='bold 23px system-ui';ctx.fillText(`${s.code}  ${formatSchedule(s)}`,lx+38,ly+21);});
+      cv.toBlob(b=>{if(!b)return;const f=new File([b],'cuadrante.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Cuadrante'}).catch(()=>{});else{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='cuadrante.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);}},'image/png');
     }
 
-    document.getElementById('baseHours').value = state.baseHours;
+    initNominaSelectors();
+    document.getElementById('baseHours').value=state.baseHours;
     updateClipboardLabel();
     renderCalendar();
     renderIconPreviews();
