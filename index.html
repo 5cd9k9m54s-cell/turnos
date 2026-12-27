@@ -85,8 +85,8 @@
     .mini-cell{height:16px;border-radius:3px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#334155}
     .mini-cell.fest{outline:1.5px solid var(--fest)}
 
-    table.nom-table{width:100%;border-collapse:collapse;font-size:13px}
-    table.nom-table th,table.nom-table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+    table.nom-table{width:100%;border-collapse:collapse;font-size:12.5px}
+    table.nom-table th,table.nom-table td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
     table.nom-table td.num,table.nom-table th.num{text-align:right;font-variant-numeric:tabular-nums}
     .extra-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#f8fafc}
     .paga-extra-box{border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fafc;margin-bottom:8px}
@@ -208,7 +208,7 @@
 
         <div class="kpis">
           <div class="kpi"><div class="lbl" id="lblNomBruto">Bruto</div><div id="nomBruto" class="val">0 €</div></div>
-          <div class="kpi"><div class="lbl" id="lblNomIrpf">IRPF</div><div id="nomIrpf" class="val" style="color:var(--danger)">0 €</div></div>
+          <div class="kpi"><div class="lbl" id="lblNomDed">Deducciones</div><div id="nomDed" class="val" style="color:var(--danger)">0 €</div></div>
           <div class="kpi"><div class="lbl" id="lblNomNeto">Neto</div><div id="nomNeto" class="val" style="color:var(--free)">0 €</div></div>
         </div>
 
@@ -222,7 +222,7 @@
             <input id="nomExtraOverride" type="number" step="0.5" placeholder="Auto cuadrante" onchange="saveNomInputs()" />
           </div>
           <div class="field">
-            <label>% IRPF estimado</label>
+            <label>% IRPF estimado (provisional)</label>
             <input id="nomIrpfPct" type="number" step="0.5" value="16" onchange="saveNomInputs()" />
           </div>
         </div>
@@ -246,12 +246,23 @@
           <span id="realStatus" class="muted"></span>
         </div>
         <div class="muted" style="margin-bottom:10px">
-          Al guardar la nómina real de este mes de cobro, <strong>sustituye a la provisional</strong> del cuadrante devengado y entra en el certificado de retenciones.
+          Carga un archivo (PDF/TXT/JSON) para rellenar automáticamente, o revisa/guarda <strong>Bruto</strong> y <strong>Deducciones totales</strong> (todo junto).
         </div>
-        <div class="grid-3">
+
+        <div class="row" style="margin-bottom:10px">
+          <button class="primary sm" type="button" onclick="document.getElementById('payrollFileInput').click()">Cargar nómina (archivo)</button>
+          <input id="payrollFileInput" type="file" accept=".pdf,.txt,.json,application/pdf,text/plain,application/json" style="display:none" onchange="handlePayrollFile(event)" />
+          <button class="sm" type="button" onclick="parsePayrollText()">Extraer de texto pegado</button>
+        </div>
+
+        <div class="field">
+          <label>Texto de nómina pegado (opcional, para auto-rellenar)</label>
+          <textarea id="payrollPasteText" rows="2" placeholder="Pega aquí el texto de tu nómina (total devengos, total deducciones, líquido)..."></textarea>
+        </div>
+
+        <div class="grid-2">
           <div class="field"><label>Bruto real (€)</label><input id="realBruto" type="number" step="0.01" placeholder="Ej. 3005.07" /></div>
-          <div class="field"><label>IRPF retenido (€)</label><input id="realIrpf" type="number" step="0.01" placeholder="Ej. 426.28" /></div>
-          <div class="field"><label>SS / Otras deduc. (€)</label><input id="realSs" type="number" step="0.01" placeholder="Ej. 194.67" /></div>
+          <div class="field"><label>Deducciones totales (€, todo junto)</label><input id="realDeducciones" type="number" step="0.01" placeholder="Ej. 620.95" /></div>
         </div>
         <div class="field">
           <label>Notas de la nómina real (opcional)</label>
@@ -277,7 +288,7 @@
 
       <div class="card">
         <div class="between" style="margin-bottom:8px">
-          <h2>Certificado de retenciones anual</h2>
+          <h2>Resumen anual / certificado (Bruto · Deducciones · Neto)</h2>
           <span class="muted">12 cobros + 3 pagas extras</span>
         </div>
         <div id="certSummary" class="kpis"></div>
@@ -439,7 +450,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'cuadrante_turnos_v7';
+    const STORAGE_KEY = 'cuadrante_turnos_v8';
     const FREE_GREEN = '#16a34a';
     const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     const EXTRA_PAY_DEFS = [
@@ -490,9 +501,19 @@
     let brushOn = false, brushCode = 'L', pasteMode = false, festMode = false;
     let clipboardDay = null;
 
+    function normalizeRealEntry(real){
+      if(!real) return null;
+      const bruto = Number(real.bruto || 0);
+      const ded = real.deducciones !== undefined
+        ? Number(real.deducciones || 0)
+        : Number(real.irpf || 0) + Number(real.ss || 0);
+      return { bruto, deducciones: ded, note: real.note || '' };
+    }
+
     function loadState(){
       try{
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('cuadrante_turnos_v7')
           || localStorage.getItem('cuadrante_turnos_v6')
           || localStorage.getItem('cuadrante_turnos_v5')
           || localStorage.getItem('cuadrante_turnos_v4')
@@ -503,20 +524,28 @@
           let shifts = Array.isArray(p.shifts) && p.shifts.length ? p.shifts : DEFAULT_SHIFTS.slice();
           if(!shifts.some(s=>s.code==='L')) shifts.unshift({code:'L',hours:0,start:'',end:'',night:0,color:FREE_GREEN});
           shifts = shifts.map(s=>s.code==='L'?{...s,color:FREE_GREEN}:s);
+          const payrollMonths = {};
+          Object.entries(p.payrollMonths || {}).forEach(([k,v])=>{
+            payrollMonths[k] = { ...v, real: normalizeRealEntry(v.real) };
+          });
+          const pagasExtras = {};
+          Object.entries(p.pagasExtras || {}).forEach(([k,v])=>{
+            pagasExtras[k] = { ...v, real: normalizeRealEntry(v.real) };
+          });
           return {
             baseHours: p.baseHours ?? 162,
             paidInArrears: p.paidInArrears !== undefined ? Boolean(p.paidInArrears) : true,
             shifts,
             days: p.days || {},
-            payrollMonths: p.payrollMonths || {},
-            pagasExtras: p.pagasExtras || {}
+            payrollMonths,
+            pagasExtras
           };
         }
       }catch(e){}
       return {baseHours:162,paidInArrears:true,shifts:DEFAULT_SHIFTS.slice(),days:{},payrollMonths:{},pagasExtras:{}};
     }
     function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
-    function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2000);}
+    function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2400);}
     function pad(n){return String(n).padStart(2,'0')}
     function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
     function monthKey(y,m){return `${y}-${pad(m+1)}`}
@@ -814,9 +843,9 @@
       const pe = getPagaExtraData(y, key);
       pe.months = Math.max(1, Math.min(12, Number(document.getElementById(`pe-m-${key}`).value || 12)));
       const rb = document.getElementById(`pe-bruto-${key}`).value;
-      const ri = document.getElementById(`pe-irpf-${key}`).value;
+      const rd = document.getElementById(`pe-ded-${key}`).value;
       if(rb !== '' && Number(rb) > 0){
-        pe.real = { bruto: Number(rb), irpf: Number(ri || 0) };
+        pe.real = { bruto: Number(rb), deducciones: Number(rd || 0) };
       } else {
         pe.real = null;
       }
@@ -835,13 +864,120 @@
       const rates = getRatesForYear(y);
       const pe = getPagaExtraData(y, key);
       const brutoEst = roundH(rates.pagaExtra12Meses * (pe.months / 12));
-      const irpfEst = roundH(brutoEst * ((pe.irpfPct ?? 16) / 100));
-      const netoEst = roundH(brutoEst - irpfEst);
+      const dedEst = roundH(brutoEst * ((pe.irpfPct ?? 16) / 100));
+      const netoEst = roundH(brutoEst - dedEst);
       const isReal = Boolean(pe.real);
       const brutoFinal = isReal ? Number(pe.real.bruto || 0) : brutoEst;
-      const irpfFinal = isReal ? Number(pe.real.irpf || 0) : irpfEst;
-      const netoFinal = roundH(brutoFinal - irpfFinal);
-      return { pe, brutoEst, irpfEst, netoEst, brutoFinal, irpfFinal, netoFinal, isReal };
+      const dedFinal = isReal ? Number(pe.real.deducciones || 0) : dedEst;
+      const netoFinal = roundH(brutoFinal - dedFinal);
+      return { pe, brutoEst, dedEst, netoEst, brutoFinal, dedFinal, netoFinal, isReal };
+    }
+
+    function parseNumES(str){
+      const clean = String(str).replace(/\./g,'').replace(',','.').trim();
+      const n = Number(clean);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function extractPayrollFromText(rawText){
+      const text = String(rawText || '');
+      if(!text.trim()) return null;
+
+      // JSON directo
+      try{
+        const j = JSON.parse(text);
+        if(j && (j.bruto || j.totalDevengos)){
+          const bruto = Number(j.bruto ?? j.totalDevengos ?? 0);
+          const ded = Number(j.deducciones ?? j.totalDeducciones ?? ((j.irpf||0)+(j.ss||0)));
+          return { bruto, deducciones: ded };
+        }
+      }catch(e){}
+
+      const findMatch = (patterns)=>{
+        for(const re of patterns){
+          const m = text.match(re);
+          if(m && m[1]){
+            const val = parseNumES(m[1]);
+            if(val !== null && val > 0) return val;
+          }
+        }
+        return null;
+      };
+
+      let bruto = findMatch([
+        /TOTAL\s*DEVENGOS[\s\S]{0,80}?(\d{1,3}(?:\.\d{3})*,\d{2})/i,
+        /DEVENGOS[\s\S]{0,40}?(\d{1,3}(?:\.\d{3})*,\d{2})/i
+      ]);
+      let ded = findMatch([
+        /TOTAL\s*DEDUCCIONES[\s\S]{0,80}?(\d{1,3}(?:\.\d{3})*,\d{2})/i,
+        /DEDUCCIONES[\s\S]{0,40}?(\d{1,3}(?:\.\d{3})*,\d{2})/i
+      ]);
+      const neto = findMatch([
+        /L[ÍI]QUIDO\s*PERCIBIDO[\s\S]{0,80}?(\d{1,3}(?:\.\d{3})*,\d{2})/i
+      ]);
+
+      if(!bruto && ded && neto) bruto = roundH(ded + neto);
+      if(!ded && bruto && neto) ded = roundH(bruto - neto);
+      if(bruto === null && ded === null) return null;
+      return { bruto: bruto ?? '', deducciones: ded ?? '' };
+    }
+
+    function parsePayrollText(){
+      const txt = document.getElementById('payrollPasteText').value;
+      const res = extractPayrollFromText(txt);
+      if(!res) return toast('No pude detectar importes en el texto');
+      if(res.bruto !== '') document.getElementById('realBruto').value = res.bruto;
+      if(res.deducciones !== '') document.getElementById('realDeducciones').value = res.deducciones;
+      toast('Importes colocados, revisa y guarda');
+    }
+
+    async function handlePayrollFile(ev){
+      const f = ev.target.files && ev.target.files[0];
+      if(!f) return;
+      try{
+        if(f.name.toLowerCase().endsWith('.json') || f.name.toLowerCase().endsWith('.txt') || f.type.startsWith('text/')){
+          const txt = await f.text();
+          document.getElementById('payrollPasteText').value = txt;
+          const res = extractPayrollFromText(txt);
+          if(res){
+            if(res.bruto !== '') document.getElementById('realBruto').value = res.bruto;
+            if(res.deducciones !== '') document.getElementById('realDeducciones').value = res.deducciones;
+            toast(`Cargado desde ${f.name}`);
+          } else {
+            toast('Archivo leído, revisa los campos');
+          }
+        } else if(f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')){
+          if(!window.pdfjsLib){
+            await new Promise((resolve, reject)=>{
+              const s = document.createElement('script');
+              s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+              s.onload = resolve;
+              s.onerror = reject;
+              document.head.appendChild(s);
+            });
+          }
+          const buf = await f.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let fullText = '';
+          for(let p=1; p<=pdf.numPages; p++){
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it=>it.str).join(' ') + '\n';
+          }
+          document.getElementById('payrollPasteText').value = fullText.trim();
+          const res = extractPayrollFromText(fullText);
+          if(res){
+            if(res.bruto !== '') document.getElementById('realBruto').value = res.bruto;
+            if(res.deducciones !== '') document.getElementById('realDeducciones').value = res.deducciones;
+            toast('Nómina PDF leída y colocada');
+          } else {
+            toast('PDF sin texto legible (escaneado): introdúcelo a mano');
+          }
+        }
+      }catch(e){
+        toast('No se pudo leer el archivo; introdúcelo a mano');
+      }
+      ev.target.value = '';
     }
 
     function saveNomInputs(){
@@ -877,11 +1013,10 @@
       const m=Number(document.getElementById('nomMonth').value);
       const d=getMonthPayrollData(y,m);
       const bruto=Number(document.getElementById('realBruto').value||0);
-      const irpf=Number(document.getElementById('realIrpf').value||0);
-      const ss=Number(document.getElementById('realSs').value||0);
+      const deducciones=Number(document.getElementById('realDeducciones').value||0);
       const note=document.getElementById('realNote').value.trim();
       if(!bruto) return toast('Pon el bruto real');
-      d.real={bruto,irpf,ss,note};
+      d.real={bruto,deducciones,note};
       saveState(); renderNomina(); toast('Nómina real guardada');
     }
     function clearRealPayroll(){
@@ -906,20 +1041,18 @@
       const extrasSum=roundH((p.extras||[]).reduce((a,b)=>a+Number(b.amount||0),0));
 
       const brutoEst=roundH(rates.fijos+armedImp+extraImp+jefeImp+festImp+noctImp+extrasSum);
-      const ssEst=roundH(brutoEst*0.0645);
-      const irpfEst=roundH(brutoEst*((p.irpfPct??16)/100));
-      const netoEst=roundH(brutoEst-ssEst-irpfEst);
+      const dedEst=roundH(brutoEst*(0.0645 + ((p.irpfPct??16)/100)));
+      const netoEst=roundH(brutoEst-dedEst);
 
       const isReal=Boolean(p.real);
       const brutoFinal=isReal?Number(p.real.bruto||0):brutoEst;
-      const irpfFinal=isReal?Number(p.real.irpf||0):irpfEst;
-      const ssFinal=isReal?Number(p.real.ss||0):ssEst;
-      const netoFinal=roundH(brutoFinal-irpfFinal-ssFinal);
+      const dedFinal=isReal?Number(p.real.deducciones||0):dedEst;
+      const netoFinal=roundH(brutoFinal-dedFinal);
 
       return {
         acc,rates,st,p,extraHours,armedImp,extraImp,jefeImp,festImp,noctImp,extrasSum,
-        brutoEst,ssEst,irpfEst,netoEst,
-        brutoFinal,irpfFinal,ssFinal,netoFinal,
+        brutoEst,dedEst,netoEst,
+        brutoFinal,dedFinal,netoFinal,
         isReal
       };
     }
@@ -942,10 +1075,10 @@
       document.getElementById('nomIrpfPct').value=c.p.irpfPct??16;
 
       document.getElementById('lblNomBruto').textContent=c.isReal?'Bruto real':'Bruto est.';
-      document.getElementById('lblNomIrpf').textContent=c.isReal?'IRPF real':'IRPF est.';
+      document.getElementById('lblNomDed').textContent=c.isReal?'Deducciones real':'Deducciones est.';
       document.getElementById('lblNomNeto').textContent=c.isReal?'Neto real':'Neto est.';
       document.getElementById('nomBruto').textContent=eur(c.brutoFinal);
-      document.getElementById('nomIrpf').textContent=eur(c.irpfFinal);
+      document.getElementById('nomDed').textContent=eur(c.dedFinal);
       document.getElementById('nomNeto').textContent=eur(c.netoFinal);
 
       document.getElementById('nomBreakdown').innerHTML=`
@@ -966,8 +1099,7 @@
         : '<div class="muted">Sin conceptos extra en este mes.</div>';
 
       document.getElementById('realBruto').value=c.p.real?c.p.real.bruto:'';
-      document.getElementById('realIrpf').value=c.p.real?c.p.real.irpf:'';
-      document.getElementById('realSs').value=c.p.real?c.p.real.ss:'';
+      document.getElementById('realDeducciones').value=c.p.real?c.p.real.deducciones:'';
       document.getElementById('realNote').value=c.p.real?(c.p.real.note||''):'';
       document.getElementById('realStatus').textContent=c.isReal?'Sustituyendo provisional':'Sin nómina real aún';
 
@@ -996,12 +1128,12 @@
                 <input id="pe-bruto-${def.key}" type="number" step="0.01" placeholder="${cp.brutoEst}" value="${cp.isReal?cp.pe.real.bruto:''}" />
               </div>
               <div class="field" style="margin:0">
-                <label>IRPF real (€)</label>
-                <input id="pe-irpf-${def.key}" type="number" step="0.01" placeholder="${cp.irpfEst}" value="${cp.isReal?cp.pe.real.irpf:''}" />
+                <label>Deducciones real (€)</label>
+                <input id="pe-ded-${def.key}" type="number" step="0.01" placeholder="${cp.dedEst}" value="${cp.isReal?cp.pe.real.deducciones:''}" />
               </div>
             </div>
             <div class="between" style="margin-top:8px">
-              <span class="muted">Est: ${eur(cp.brutoEst)} bruto · -${eur(cp.irpfEst)} IRPF</span>
+              <span class="muted">Est: ${eur(cp.brutoEst)} bruto · -${eur(cp.dedEst)} ded.</span>
               <div class="row">
                 <button class="dark sm" type="button" onclick="savePagaExtra(${y},'${def.key}')">Guardar</button>
                 ${cp.isReal?`<button class="sm" type="button" onclick="clearPagaExtraReal(${y},'${def.key}')">Borrar real</button>`:''}
@@ -1014,33 +1146,42 @@
 
     function renderCertificado(y){
       const names=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-      let sumBruto=0, sumIrpf=0, realCount=0;
+      let sumBruto=0, sumDed=0, sumNeto=0, realCount=0;
       const monthRows = names.map((n,m)=>{
         const c=computeMonthPayroll(y,m);
-        sumBruto+=c.brutoFinal; sumIrpf+=c.irpfFinal;
+        sumBruto+=c.brutoFinal; sumDed+=c.dedFinal; sumNeto+=c.netoFinal;
         if(c.isReal) realCount++;
         const sub = state.paidInArrears ? ` <span class="muted">(dev. ${names[c.acc.month]})</span>` : '';
-        return `<tr><td>${n}${sub}</td><td>${c.isReal?'<span class="badge-real">Real</span>':'<span class="badge-est">Est.</span>'}</td><td class="num">${eur(c.brutoFinal)}</td><td class="num">${eur(c.irpfFinal)}</td></tr>`;
+        return `<tr>
+          <td>${n}${sub} ${c.isReal?'<span class="badge-real">Real</span>':'<span class="badge-est">Est.</span>'}</td>
+          <td class="num">${eur(c.brutoFinal)}</td>
+          <td class="num">${eur(c.dedFinal)}</td>
+          <td class="num"><strong>${eur(c.netoFinal)}</strong></td>
+        </tr>`;
       }).join('');
 
       const extraRows = EXTRA_PAY_DEFS.map(def=>{
         const cp = computePagaExtra(y, def.key);
-        sumBruto += cp.brutoFinal;
-        sumIrpf += cp.irpfFinal;
-        return `<tr style="background:#fffbeb"><td><strong>${def.label}</strong></td><td>${cp.isReal?'<span class="badge-real">Real</span>':'<span class="badge-est">Est.</span>'}</td><td class="num">${eur(cp.brutoFinal)}</td><td class="num">${eur(cp.irpfFinal)}</td></tr>`;
+        sumBruto += cp.brutoFinal; sumDed += cp.dedFinal; sumNeto += cp.netoFinal;
+        return `<tr style="background:#fffbeb">
+          <td><strong>${def.label}</strong> ${cp.isReal?'<span class="badge-real">Real</span>':'<span class="badge-est">Est.</span>'}</td>
+          <td class="num">${eur(cp.brutoFinal)}</td>
+          <td class="num">${eur(cp.dedFinal)}</td>
+          <td class="num"><strong>${eur(cp.netoFinal)}</strong></td>
+        </tr>`;
       }).join('');
 
-      const pctEff = sumBruto>0 ? ((sumIrpf/sumBruto)*100).toFixed(2) : '0.00';
+      const pctEff = sumBruto>0 ? ((sumDed/sumBruto)*100).toFixed(2) : '0.00';
       document.getElementById('certSummary').innerHTML=`
         <div class="kpi"><div class="lbl">Bruto anual ${y}</div><div class="val">${eur(sumBruto)}</div></div>
-        <div class="kpi"><div class="lbl">IRPF retenido</div><div class="val" style="color:var(--danger)">${eur(sumIrpf)}</div></div>
-        <div class="kpi"><div class="lbl">% Efectivo (${realCount}/12 real)</div><div class="val" style="color:var(--blue)">${pctEff}%</div></div>
+        <div class="kpi"><div class="lbl">Deducciones (${pctEff}%)</div><div class="val" style="color:var(--danger)">${eur(sumDed)}</div></div>
+        <div class="kpi"><div class="lbl">Neto anual (${realCount}/12 real)</div><div class="val" style="color:var(--free)">${eur(sumNeto)}</div></div>
       `;
       document.getElementById('certTableWrap').innerHTML=`
         <table class="nom-table">
-          <thead><tr><th>Cobro</th><th>Tipo</th><th class="num">Bruto</th><th class="num">IRPF</th></tr></thead>
+          <thead><tr><th>Cobro</th><th class="num">Bruto</th><th class="num">Deducciones</th><th class="num">Neto</th></tr></thead>
           <tbody>${monthRows}${extraRows}</tbody>
-          <tfoot><tr><th>Total anual (12+3)</th><th></th><th class="num">${eur(sumBruto)}</th><th class="num">${eur(sumIrpf)}</th></tr></tfoot>
+          <tfoot><tr><th>Total anual (12+3)</th><th class="num">${eur(sumBruto)}</th><th class="num">${eur(sumDed)}</th><th class="num">${eur(sumNeto)}</th></tr></tfoot>
         </table>
       `;
     }
@@ -1140,7 +1281,7 @@
     function importJson(ev){
       const f=ev.target.files&&ev.target.files[0];if(!f)return;
       const r=new FileReader();
-      r.onload=()=>{try{const p=JSON.parse(String(r.result||''));state={baseHours:p.baseHours??162,paidInArrears:p.paidInArrears!==undefined?Boolean(p.paidInArrears):true,shifts:Array.isArray(p.shifts)&&p.shifts.length?p.shifts:state.shifts,days:p.days||{},payrollMonths:p.payrollMonths||{},pagasExtras:p.pagasExtras||{}};saveState();renderCalendar();renderShifts();toast('JSON importado');}catch(e){toast('Error al importar');}ev.target.value='';};
+      r.onload=()=>{try{const p=JSON.parse(String(r.result||''));const payrollMonths={};Object.entries(p.payrollMonths||{}).forEach(([k,v])=>{payrollMonths[k]={...v,real:normalizeRealEntry(v.real)};});const pagasExtras={};Object.entries(p.pagasExtras||{}).forEach(([k,v])=>{pagasExtras[k]={...v,real:normalizeRealEntry(v.real)};});state={baseHours:p.baseHours??162,paidInArrears:p.paidInArrears!==undefined?Boolean(p.paidInArrears):true,shifts:Array.isArray(p.shifts)&&p.shifts.length?p.shifts:state.shifts,days:p.days||{},payrollMonths,pagasExtras};saveState();renderCalendar();renderShifts();toast('JSON importado');}catch(e){toast('Error al importar');}ev.target.value='';};
       r.readAsText(f);
     }
 
