@@ -119,7 +119,7 @@
     <div class="card between">
       <div>
         <h1>Cuadrante de Turnos</h1>
-        <div class="muted">Turnos, festivos, nómina mensual y pagas extras separadas</div>
+        <div class="muted">Turnos, festivos, cobro a mes vencido y pagas extras separadas</div>
       </div>
       <button class="ghost sm no-print" onclick="exportImage()">Compartir / PNG</button>
     </div>
@@ -189,6 +189,7 @@
               <h2 style="margin:0">Nómina mensual (sin extra)</h2>
               <span id="nomSourceBadge" class="badge-est">Provisional (turnos)</span>
             </div>
+            <div id="nomPeriodInfo" class="muted"></div>
             <div id="nomRateInfo" class="muted"></div>
           </div>
           <div class="row">
@@ -199,6 +200,11 @@
             <select id="nomMonth" onchange="renderNomina()" style="width:auto"></select>
           </div>
         </div>
+
+        <label class="check-row" style="margin-bottom:10px">
+          <input id="paidInArrears" type="checkbox" checked onchange="toggleArrears()" />
+          Cobro a mes vencido (la nómina de este mes liquida el cuadrante del mes anterior)
+        </label>
 
         <div class="kpis">
           <div class="kpi"><div class="lbl" id="lblNomBruto">Bruto</div><div id="nomBruto" class="val">0 €</div></div>
@@ -225,7 +231,7 @@
       </div>
 
       <div class="card">
-        <h2>Conceptos extra del mes (ej. Plus Navidad 80 €)</h2>
+        <h2>Conceptos extra del mes de cobro (ej. Plus Navidad 80 €)</h2>
         <div class="grid-2">
           <div class="field"><label>Concepto</label><input id="extraConcept" placeholder="Ej. Plus Navidad" /></div>
           <div class="field"><label>Importe (€)</label><input id="extraAmount" type="number" step="0.01" placeholder="80" /></div>
@@ -236,11 +242,11 @@
 
       <div class="card" style="border:2px solid #bfdbfe;background:#f8fbff">
         <div class="between" style="margin-bottom:6px">
-          <h2 style="margin:0">Cargar nómina real del mes</h2>
+          <h2 style="margin:0">Cargar nómina real cobrada</h2>
           <span id="realStatus" class="muted"></span>
         </div>
         <div class="muted" style="margin-bottom:10px">
-          Al guardar la nómina real de este mes, <strong>sustituye a la provisional</strong> del calendario de turnos.
+          Al guardar la nómina real de este mes de cobro, <strong>sustituye a la provisional</strong> del cuadrante devengado y entra en el certificado de retenciones.
         </div>
         <div class="grid-3">
           <div class="field"><label>Bruto real (€)</label><input id="realBruto" type="number" step="0.01" placeholder="Ej. 3005.07" /></div>
@@ -249,7 +255,7 @@
         </div>
         <div class="field">
           <label>Notas de la nómina real (opcional)</label>
-          <input id="realNote" placeholder="Ej. Nómina noviembre + formación" />
+          <input id="realNote" placeholder="Ej. Nómina noviembre cobrada en diciembre" />
         </div>
         <div class="row">
           <button class="dark sm" type="button" onclick="saveRealPayroll()">Guardar nómina real</button>
@@ -272,7 +278,7 @@
       <div class="card">
         <div class="between" style="margin-bottom:8px">
           <h2>Certificado de retenciones anual</h2>
-          <span class="muted">12 nóminas + 3 pagas extras</span>
+          <span class="muted">12 cobros + 3 pagas extras</span>
         </div>
         <div id="certSummary" class="kpis"></div>
         <div id="certTableWrap"></div>
@@ -433,8 +439,9 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'cuadrante_turnos_v6';
+    const STORAGE_KEY = 'cuadrante_turnos_v7';
     const FREE_GREEN = '#16a34a';
+    const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     const EXTRA_PAY_DEFS = [
       { key: 'mar', label: 'Extra de Marzo' },
       { key: 'jun', label: 'Extra de Junio' },
@@ -453,7 +460,6 @@
       extraJefeEquipo: 0.70,
       festivoHora: 1.02,
       nocturnidadHora: 1.26,
-      // Paga extra completa (12 meses / 360 días) = Base + Antigüedad + Compl. Peligrosidad
       pagaExtra12Meses: 1277.08
     };
 
@@ -487,6 +493,7 @@
     function loadState(){
       try{
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('cuadrante_turnos_v6')
           || localStorage.getItem('cuadrante_turnos_v5')
           || localStorage.getItem('cuadrante_turnos_v4')
           || localStorage.getItem('cuadrante_turnos_v3')
@@ -498,6 +505,7 @@
           shifts = shifts.map(s=>s.code==='L'?{...s,color:FREE_GREEN}:s);
           return {
             baseHours: p.baseHours ?? 162,
+            paidInArrears: p.paidInArrears !== undefined ? Boolean(p.paidInArrears) : true,
             shifts,
             days: p.days || {},
             payrollMonths: p.payrollMonths || {},
@@ -505,7 +513,7 @@
           };
         }
       }catch(e){}
-      return {baseHours:162,shifts:DEFAULT_SHIFTS.slice(),days:{},payrollMonths:{},pagasExtras:{}};
+      return {baseHours:162,paidInArrears:true,shifts:DEFAULT_SHIFTS.slice(),days:{},payrollMonths:{},pagasExtras:{}};
     }
     function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
     function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2000);}
@@ -516,6 +524,12 @@
     function roundH(v){return Math.round(v*100)/100}
     function eur(v){return new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(v||0)}
     function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+    function getAccrualYM(payYear, payMonth){
+      if(!state.paidInArrears) return { year: payYear, month: payMonth };
+      if(payMonth === 0) return { year: payYear - 1, month: 11 };
+      return { year: payYear, month: payMonth - 1 };
+    }
 
     function getRatesForYear(y){
       const mult = y >= 2027 ? Math.pow(1.035, y - 2026) : 1;
@@ -765,11 +779,15 @@
 
     function initNominaSelectors(){
       const sel=document.getElementById('nomMonth');
-      const names=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-      sel.innerHTML=names.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+      sel.innerHTML=MONTH_NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
     }
-    function getMonthPayrollData(y,m){
-      const mk=monthKey(y,m);
+    function toggleArrears(){
+      state.paidInArrears = document.getElementById('paidInArrears').checked;
+      saveState();
+      renderNomina();
+    }
+    function getMonthPayrollData(payY,payM){
+      const mk=monthKey(payY,payM);
       if(!state.payrollMonths[mk]){
         state.payrollMonths[mk]={
           armedHours:0,
@@ -874,10 +892,11 @@
       saveState(); renderNomina(); toast('Volviendo a provisional');
     }
 
-    function computeMonthPayroll(y,m){
-      const rates=getRatesForYear(y);
-      const st=computeMonthStats(y,m);
-      const p=getMonthPayrollData(y,m);
+    function computeMonthPayroll(payY,payM){
+      const acc = getAccrualYM(payY, payM);
+      const rates=getRatesForYear(acc.year);
+      const st=computeMonthStats(acc.year, acc.month);
+      const p=getMonthPayrollData(payY,payM);
       const extraHours=(p.extraOverride!=='' && p.extraOverride!==undefined)?Number(p.extraOverride):st.extraH;
       const armedImp=roundH((p.armedHours||0)*rates.peligrosidadVar);
       const extraImp=roundH(extraHours*rates.extraHora);
@@ -886,7 +905,6 @@
       const noctImp=roundH(st.nightH*rates.nocturnidadHora);
       const extrasSum=roundH((p.extras||[]).reduce((a,b)=>a+Number(b.amount||0),0));
 
-      // SOLO nómina ordinaria mensual (sin paga extra)
       const brutoEst=roundH(rates.fijos+armedImp+extraImp+jefeImp+festImp+noctImp+extrasSum);
       const ssEst=roundH(brutoEst*0.0645);
       const irpfEst=roundH(brutoEst*((p.irpfPct??16)/100));
@@ -899,7 +917,7 @@
       const netoFinal=roundH(brutoFinal-irpfFinal-ssFinal);
 
       return {
-        rates,st,p,extraHours,armedImp,extraImp,jefeImp,festImp,noctImp,extrasSum,
+        acc,rates,st,p,extraHours,armedImp,extraImp,jefeImp,festImp,noctImp,extrasSum,
         brutoEst,ssEst,irpfEst,netoEst,
         brutoFinal,irpfFinal,ssFinal,netoFinal,
         isReal
@@ -909,12 +927,16 @@
     function renderNomina(){
       const y=Number(document.getElementById('nomYear').value);
       const m=Number(document.getElementById('nomMonth').value);
+      document.getElementById('paidInArrears').checked = Boolean(state.paidInArrears);
       const c=computeMonthPayroll(y,m);
       const badge=document.getElementById('nomSourceBadge');
       badge.textContent=c.isReal?'Nómina REAL cargada':'Provisional (turnos)';
       badge.className=c.isReal?'badge-real':'badge-est';
 
-      document.getElementById('nomRateInfo').textContent=y>=2027?`Tarifas ${y} (+3,5% aplicado)`:`Tarifas ${y} (base nómina)`;
+      document.getElementById('nomPeriodInfo').textContent = state.paidInArrears
+        ? `Cobro: ${MONTH_NAMES[m]} ${y} · Cuadrante devengado: ${MONTH_NAMES[c.acc.month]} ${c.acc.year}`
+        : `Cobro y cuadrante: ${MONTH_NAMES[m]} ${y}`;
+      document.getElementById('nomRateInfo').textContent=c.acc.year>=2027?`Tarifas ${c.acc.year} (+3,5% aplicado)`:`Tarifas ${c.acc.year} (base nómina)`;
       document.getElementById('nomArmedHours').value=c.p.armedHours||0;
       document.getElementById('nomExtraOverride').value=c.p.extraOverride??'';
       document.getElementById('nomIrpfPct').value=c.p.irpfPct??16;
@@ -997,7 +1019,8 @@
         const c=computeMonthPayroll(y,m);
         sumBruto+=c.brutoFinal; sumIrpf+=c.irpfFinal;
         if(c.isReal) realCount++;
-        return `<tr><td>${n}</td><td>${c.isReal?'<span class="badge-real">Real</span>':'<span class="badge-est">Est.</span>'}</td><td class="num">${eur(c.brutoFinal)}</td><td class="num">${eur(c.irpfFinal)}</td></tr>`;
+        const sub = state.paidInArrears ? ` <span class="muted">(dev. ${names[c.acc.month]})</span>` : '';
+        return `<tr><td>${n}${sub}</td><td>${c.isReal?'<span class="badge-real">Real</span>':'<span class="badge-est">Est.</span>'}</td><td class="num">${eur(c.brutoFinal)}</td><td class="num">${eur(c.irpfFinal)}</td></tr>`;
       }).join('');
 
       const extraRows = EXTRA_PAY_DEFS.map(def=>{
@@ -1015,7 +1038,7 @@
       `;
       document.getElementById('certTableWrap').innerHTML=`
         <table class="nom-table">
-          <thead><tr><th>Concepto</th><th>Tipo</th><th class="num">Bruto</th><th class="num">IRPF</th></tr></thead>
+          <thead><tr><th>Cobro</th><th>Tipo</th><th class="num">Bruto</th><th class="num">IRPF</th></tr></thead>
           <tbody>${monthRows}${extraRows}</tbody>
           <tfoot><tr><th>Total anual (12+3)</th><th></th><th class="num">${eur(sumBruto)}</th><th class="num">${eur(sumIrpf)}</th></tr></tfoot>
         </table>
@@ -1109,7 +1132,7 @@
 
     function saveSettings(){state.baseHours=Number(document.getElementById('baseHours').value||162);saveState();renderCalendar();toast('Ajuste guardado');}
     function exportJson(){
-      const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),baseHours:state.baseHours,shifts:state.shifts,days:state.days,payrollMonths:state.payrollMonths,pagasExtras:state.pagasExtras},null,2)],{type:'application/json'});
+      const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),baseHours:state.baseHours,paidInArrears:state.paidInArrears,shifts:state.shifts,days:state.days,payrollMonths:state.payrollMonths,pagasExtras:state.pagasExtras},null,2)],{type:'application/json'});
       const file=new File([blob],'cuadrante-backup.json',{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Backup cuadrante'}).catch(()=>{});return;}
       const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cuadrante-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
@@ -1117,7 +1140,7 @@
     function importJson(ev){
       const f=ev.target.files&&ev.target.files[0];if(!f)return;
       const r=new FileReader();
-      r.onload=()=>{try{const p=JSON.parse(String(r.result||''));state={baseHours:p.baseHours??162,shifts:Array.isArray(p.shifts)&&p.shifts.length?p.shifts:state.shifts,days:p.days||{},payrollMonths:p.payrollMonths||{},pagasExtras:p.pagasExtras||{}};saveState();renderCalendar();renderShifts();toast('JSON importado');}catch(e){toast('Error al importar');}ev.target.value='';};
+      r.onload=()=>{try{const p=JSON.parse(String(r.result||''));state={baseHours:p.baseHours??162,paidInArrears:p.paidInArrears!==undefined?Boolean(p.paidInArrears):true,shifts:Array.isArray(p.shifts)&&p.shifts.length?p.shifts:state.shifts,days:p.days||{},payrollMonths:p.payrollMonths||{},pagasExtras:p.pagasExtras||{}};saveState();renderCalendar();renderShifts();toast('JSON importado');}catch(e){toast('Error al importar');}ev.target.value='';};
       r.readAsText(f);
     }
 
@@ -1159,6 +1182,7 @@
 
     initNominaSelectors();
     document.getElementById('baseHours').value=state.baseHours;
+    document.getElementById('paidInArrears').checked=Boolean(state.paidInArrears);
     updateClipboardLabel();
     renderCalendar();
     renderIconPreviews();
